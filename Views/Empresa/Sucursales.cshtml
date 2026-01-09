@@ -1,0 +1,42 @@
+﻿@model List<Softhouse.SigaMobile.Management.Models.SucursalModel>
+   <table class="table reduceTable">
+       <tr class="webgrid-header">
+           <th class="webgrid-header">Código</th>
+           <th class="webgrid-header">Nombre</th>
+           <th class="webgrid-header">Habilitada</th>
+           <th class="webgrid-header"></th>
+       </tr>
+       @foreach (var sucursal in Model)
+       {
+           var checkBoxId = "chkIsAwarded_" + sucursal.CodigoInterno + "_" + sucursal.IdEmpresa;
+           @Html.HiddenFor(model => sucursal.Id)
+           @Html.HiddenFor(model => sucursal.CodigoInterno)
+           @Html.HiddenFor(model => sucursal.IdEmpresa)
+           @Html.HiddenFor(model => sucursal.Nombre)
+           @Html.HiddenFor(model => sucursal.Estado)
+           <tr>
+               <td>
+                   @Html.DisplayFor(modelItem => sucursal.CodigoInterno)
+               </td>
+               <td>
+                   @Html.DisplayFor(modelItem => sucursal.Nombre)
+               </td>
+               <td>
+                   <div class="form-group">
+                       <div class="icheck-default col-md-8" style="margin-left:20px
+;margin-bottom:0px;margin-top:0px;">
+                           @Html.CheckBox(checkBoxId, sucursal.IsEnabled)
+                           @*@Html.CheckBoxFor(model => permiso.IsAwarded)*@
+                           @Html.LabelFor(model => sucursal.IsEnabled, new { @for = checkBoxId })@*, new { @class = "col-sm-2 control-label" })*@
+                       </div>
+                   </div>
+               </td>
+               <td>
+                   @*@Html.Raw("<a data-modal='' href='/Empresa/DeleteSucursal/" + sucursal.Id + "' id='" + sucursal.Id + "' title='Eliminar'> <span style='font-size:22px; color: #818181' class='fa fa-trash-o'> </span> </a>")*@
+                   @Html.Raw("<a class='anchorDeleteSucursal' data-id='" + sucursal.Id + "' title='Eliminar'> <span style='font-size:22px; color: #818181' class='fa fa-trash-o'> </a>")
+               </td>
+           </tr>
+       }
+   </table>
+
+

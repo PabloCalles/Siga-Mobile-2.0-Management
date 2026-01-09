@@ -1,0 +1,225 @@
+﻿@model SeguimientoFilterModel<Softhouse.SigaMobile.Management.Models.SeguimientoModel>
+@using Softhouse.SigaMobile.Entities;
+
+
+<style>
+    .mapboxgl-ctrl-geocoder {
+        width: 600px !important;
+    }
+
+    .geocoder-dropdown-item {
+        padding: 5px !important;
+    }
+
+    .geocoder-dropdown-icon {
+        margin-right: 10px !important;
+        margin-top: 10px !important;
+    }
+
+    .mapboxgl-ctrl-geocoder--icon {
+        margin-top: 0px !important;
+        margin-right: 10px !important;
+    }
+
+    svg {
+        margin: 0px !important;
+    }
+
+    .geocoder-dropdown-text {
+        color: #5a3fc0 !important;
+        font-family: Gordita Medium !important;
+        font-size: larger;
+    }
+
+
+    #map {
+        height: 100%;
+        position: absolute;
+        width: 85%;
+    }
+
+        #marker {
+            background-image: url('https://docs.mapbox.com/mapbox-gl-js/assets/washington-monument.jpg');
+            background-size: cover;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .mapboxgl-canvas {
+            width: 100%;/*1300px;*/
+            height: 100%;
+        }
+
+    .mapboxgl-popup {
+        font-family: Gordita Medium !important;
+        font-size: 14px !important;
+        max-width: max-content !important;
+        display: flex !important;
+        overflow-y: scroll !important;
+        background-color: white !important;
+        position: static !important;
+    }
+    .mapboxgl-map {
+        font-family: Gordita Medium !important;
+        font-size: 14px !important;
+    }
+</style>
+@*<div style="padding: 0.3rem 0.3rem 0; text-align: center; opacity: 0.4; color: #888888"><h2 style="font-size:16px;margin:0 0 0.3rem; ">Aca va el nombre</h2></div>*@
+
+<div id="map"></div>
+
+<script>
+    mapboxgl.accessToken = 'pk.eyJ1Ijoic29mdGhvdXNlIiwiYSI6ImNsNmNpNjF2eTBnbGMzaW55eHIwdGEzZjQifQ.SKQ0HS7h_9ro89joU2dv8A';
+    var longitud = @Model.LongitudEmpresa.ToString("0.000000").Replace(",", ".").Trim();// -64.190153;//-64.20476020389805;
+    var latitud = @Model.LatitudEmpresa.ToString("0.000000").Replace(",", ".").Trim();// -31.397982;//-31.364684453407005;
+
+    if (longitud == 0.000000) { longitud = -64.190153; }
+    if (latitud == 0.000000) { latitud = -31.397982; }
+
+    const geocoder = new MapboxGeocoder({
+        accessToken: mapboxgl.accessToken, // Set the access token
+        placeholder: 'Buscar lugares', // Placeholder text for the search bar
+        countries: 'ar',
+    });
+
+    const map = new mapboxgl.Map({
+        container: 'map',
+        // Choose from Mapbox's core styles, or make your own style with Mapbox Studio
+        style: 'mapbox://styles/mapbox/streets-v12',
+        center: [longitud, latitud],
+        zoom: 8
+    }).addControl(geocoder, 'top-right').addControl(new mapboxgl.NavigationControl(), 'top-right');
+
+    map.addControl(
+        new mapboxgl.GeolocateControl({
+            positionOptions: {
+                enableHighAccuracy: true
+            },
+            // When active the map will receive updates to the device's location as it changes.
+            trackUserLocation: true,
+            // Draw an arrow next to the location dot to indicate which direction the device is heading.
+            showUserHeading: true
+        })
+    );
+
+
+    @{
+        var colorRec = "#000080";
+        var colorPed = "#00B388";
+        var colorUbiCliente = "#FFFF00";
+        var colorNotBuy = "#FF0000";
+        var rotationRec = "-20";
+        var rotationPed = "0";
+        var rotationUbiCliente = "0";
+        var rotationNotBuy = "20";
+
+        if (Model.Items != null && Model.Items.Count > 0)
+        {
+
+            var raw = "map.on('load', function () {" + Environment.NewLine;
+            raw += "var features = Array()" + Environment.NewLine;
+            raw += "var latlng = Array()" + Environment.NewLine;
+
+            foreach (var item in Model.Items)
+            {
+                raw += "" + Environment.NewLine;
+                raw += "feature = {" + Environment.NewLine;
+                raw += "    'type': 'Feature'," + Environment.NewLine;
+                raw += "'geometry': {" + Environment.NewLine;
+                raw += "    'type': 'Point'," + Environment.NewLine;
+                raw += "    'coordinates': [" + item.Longitud.ToString("0.000000").Replace(",", ".").Trim() + "," +
+                    item.Latitud.ToString("0.000000").Replace(",", ".").Trim() + "]" + Environment.NewLine;
+                raw += "}," + Environment.NewLine;
+                raw += "'properties': {" + Environment.NewLine;
+                raw += "   'title': '" + item.IdCliente.ToString() + " - " + item.NombreCliente.Trim() + "'," + Environment.NewLine;
+                raw += "    'color': '" + (item.Origen == "Pedido" ? colorPed : item.Origen == "Recibo" ? colorRec : colorNotBuy) + "'," + Environment.NewLine;
+                raw += "    'rotation': '" + (item.Origen == "Pedido" ? rotationPed : item.Origen == "Recibo" ? rotationRec : rotationNotBuy) + "'," + Environment.NewLine;
+                raw += "    'address': '" + item.DireccionCliente.Trim() + "'," + Environment.NewLine;
+                raw += "    'vendedor': '" + item.NombreVendedor.Trim() + "'," + Environment.NewLine;
+                raw += "    'items': '" + item.CantidadItems + "'," + Environment.NewLine;
+                raw += "    'reason': '" + item.MotivoNoCompra + "'," + Environment.NewLine;
+                raw += "    'amount': '" + item.StrTotal + "'," + Environment.NewLine;
+                raw += "    'origen': '" + item.Origen + "'" + Environment.NewLine;
+                raw += "}" + Environment.NewLine;
+                raw += "}" + Environment.NewLine;
+                raw += "features.push(feature)" + Environment.NewLine;
+
+                if (item.LatitudCliente != 0 && item.LongitudCliente != 0)
+                {
+                    raw += "" + Environment.NewLine;
+                    raw += "feature = {" + Environment.NewLine;
+                    raw += "    'type': 'Feature'," + Environment.NewLine;
+                    raw += "'geometry': {" + Environment.NewLine;
+                    raw += "    'type': 'Point'," + Environment.NewLine;
+                    raw += "    'coordinates': [" + item.LongitudCliente.ToString("0.000000").Replace(",", ".").Trim() + "," +
+                        item.LatitudCliente.ToString("0.000000").Replace(",", ".").Trim() + "]" + Environment.NewLine;
+                    raw += "}," + Environment.NewLine;
+                    raw += "'properties': {" + Environment.NewLine;
+                    raw += "   'title': '" + item.IdCliente.ToString() + " - " + item.NombreCliente.Trim() + "'," + Environment.NewLine;
+                    raw += "    'color': '" + colorUbiCliente + "'," + Environment.NewLine;
+                    raw += "    'rotation': '" + rotationUbiCliente + "'," + Environment.NewLine;
+                    raw += "    'address': '" + item.DireccionCliente.Trim() + "'," + Environment.NewLine;
+                    raw += "    'vendedor': '" + item.NombreVendedor.Trim() + "'," + Environment.NewLine;
+                    raw += "    'items': '" + item.CantidadItems + "'," + Environment.NewLine;
+                    raw += "    'reason': '" + item.MotivoNoCompra + "'," + Environment.NewLine;
+                    raw += "    'amount': ''," + Environment.NewLine;
+                    raw += "    'origen':'Cliente'" + Environment.NewLine;
+                    raw += "}" + Environment.NewLine;
+                    raw += "}" + Environment.NewLine;
+                    raw += "features.push(feature)" + Environment.NewLine;
+                }
+            }
+
+
+            raw += "" + Environment.NewLine;
+            raw += "" + Environment.NewLine;
+            raw += "map.addSource(\"locations\", {" + Environment.NewLine;
+            raw += "\"type\": \"geojson\"," + Environment.NewLine;
+            raw += "\"data\": {" + Environment.NewLine;
+            raw += "\"type\": \"FeatureCollection\"," + Environment.NewLine;
+            raw += "\"features\": features" + Environment.NewLine;
+            raw += "    }" + Environment.NewLine;
+            raw += "})" + Environment.NewLine;
+            raw += "" + Environment.NewLine;
+            raw += "map.addLayer({" + Environment.NewLine;
+            raw += "    'id': 'route'," + Environment.NewLine;
+            raw += "    'type': 'line'," + Environment.NewLine;
+            raw += "    'source': 'locations'," + Environment.NewLine;
+            raw += "    'layout': {" + Environment.NewLine;
+            raw += "        'line-join': 'round'," + Environment.NewLine;
+            raw += "        'line-cap': 'round'" + Environment.NewLine;
+            raw += "    }," + Environment.NewLine;
+            raw += "    'paint': {" + Environment.NewLine;
+            raw += "        'line-color': '#888'," + Environment.NewLine;
+            raw += "        'line-width': 4" + Environment.NewLine;
+            raw += "    }" + Environment.NewLine;
+            raw += "});" + Environment.NewLine;
+            raw += "" + Environment.NewLine;
+            raw += "features.forEach(function(marker) {" + Environment.NewLine;
+            raw += "    var popup = new mapboxgl.Popup({ offset: 15 })" + Environment.NewLine;
+            raw += "        .setHTML('<div class=\"mapbox-popup\" style=\"padding:0.3rem 0.3rem 0;text-align:left; opacity:0.52;vertical-align: middle; \" > '" + Environment.NewLine;
+            raw += "            + '<table><tr><td style=\"margin:1px;font-weight: bold;padding:2px;border-bottom: 1px solid ' + marker.properties.color + ';\" > Cliente:</td><td style=\"margin:1px;font-weight: bold;padding:2px;border-bottom: 1px solid ' + marker.properties.color + ';\" >' + marker.properties.title + '</td></tr>'" + Environment.NewLine;
+            raw += "            + '<tr><td style=\"margin:1px; color: #999;padding:2px;\" > Direccion:</td><td style=\"margin:1px; color: #999;\" >' + marker.properties.address + '</td></tr>'" + Environment.NewLine;
+            raw += "            + '<tr><td style=\"margin:1px; color: #999;padding:2px;\" >  Vendedor:</td><td style=\"margin:1px; color: #999;\" >' + marker.properties.vendedor + '</td></tr>'" + Environment.NewLine;
+            raw += "            + (marker.properties.origen=='Cliente'?'':'<tr><td style=\"margin:1px; color: #999;padding:2px;\" >' + (marker.properties.origen=='NoCompra'? 'Motivo:':'Total items:') + '</td><td style=\"margin:1px; color: #999;\" >' + (marker.properties.origen=='NoCompra'? marker.properties.reason : marker.properties.items) + '</td></tr>')" + Environment.NewLine;
+            //raw += "            + '</br> '" + Environment.NewLine;
+            raw += "            + '<tr><td style=\"margin:1px;' + (marker.properties.origen=='Cliente' || marker.properties.origen=='NoCompra'?'': 'font-weight: bold;') + 'padding:2px;border-top: 1px solid ' + marker.properties.color + ';\" >' + (marker.properties.origen=='Cliente'?'Geolocalización:':(marker.properties.origen=='NoCompra'?'':'Monto total:')) + '</td>" +
+                    "<td style=\"margin:1px;' + (marker.properties.origen=='Cliente' || marker.properties.origen=='NoCompra'?'': 'font-weight: bold;') + 'padding:2px;border-top: 1px solid ' + marker.properties.color + ';\" >' + (marker.properties.origen=='Cliente'? marker.geometry.coordinates : (marker.properties.origen=='NoCompra'?'':marker.properties.amount)) + '</td></tr>'" + Environment.NewLine;
+            raw += "            + '</table></div>');" + Environment.NewLine;
+            raw += "" + Environment.NewLine;
+            raw += "" + Environment.NewLine;
+            raw += "new mapboxgl.Marker({ color: marker.properties.color, rotation: marker.properties.rotation })" + Environment.NewLine;
+            raw += "    .setLngLat(marker.geometry.coordinates)" + Environment.NewLine;
+            raw += "    .setPopup(popup)" + Environment.NewLine;
+            raw += "    .addTo(map);" + Environment.NewLine;
+            raw += "});" + Environment.NewLine;
+            raw += "" + Environment.NewLine;
+            raw += "" + Environment.NewLine;
+            raw += "map.resize();});";
+
+            @Html.Raw(raw);
+        }
+    }
+</script>

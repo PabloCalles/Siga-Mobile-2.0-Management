@@ -1,0 +1,118 @@
+﻿@model Softhouse.SigaMobile.Management.Models.MotivoNoCompraModel
+@using Softhouse.SigaMobile.BusinessComponent;
+@using Softhouse.SigaMobile.Entities;
+
+@{
+    ViewBag.Title = "Actualizando Motivo de No Compra";
+}
+@*<link rel="stylesheet" href="https://cdn.rawgit.com/bantikyan/icheck-bootstrap/master/icheck-bootstrap.min.css">*@
+<link href="~/Content/icheck-bootstrap.min.css" rel="stylesheet" />
+@*<h2>Edit</h2>*@
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.IdMotivo)
+    @Html.HiddenFor(m => m.IdEmpresa)
+
+    var isBackdoor = false;
+    var isSuperUser = false;
+    var empresaNombre = "";
+    if (@Session["_user"] != null)
+    {
+        var user = (Softhouse.SigaMobile.Management.Models.UsuarioModel)Session["_user"];
+        isBackdoor = user.IsBackdoor;
+        isSuperUser = user.IsSuperUser;
+        empresaNombre = user.NombreEmpresa;
+    }
+    <div style="padding:15px 30px 15px 30px;min-width:900px">
+        <div class="row">
+            <div class="col-md-12 col-lg-12">
+                <div class="form-horizontal">
+                    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.IdEmpresa, htmlAttributes: new { @class = "control-label col-md-2", @style = Request.Browser.IsMobileDevice ? "width:159px!important;" : "" })
+                        <div class="col-md-10">
+                            @if (isBackdoor)
+                            {
+                                @Html.DropDownListFor(model => model.IdEmpresa,
+                                ((IEnumerable<NumericValueSelectListItem>)ViewBag.Empresas).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == (Model == null ? 0 : Model.IdEmpresa) })
+                                , new { @class = "form-control widthMobile", @autofocus = "autofocus" })
+                                @Html.ValidationMessageFor(model => model.IdEmpresa, "", new { @class = "text-danger" })
+                            }
+                            else
+                            {
+                                @Html.Label("NombreEmpresa", empresaNombre, htmlAttributes: new { @class = "control-label" })
+                            }
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.Nombre, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+                            @Html.EditorFor(model => model.Nombre, new { htmlAttributes = new { @class = "form-control", @autofocus = "autofocus", @style = Request.Browser.IsMobileDevice ? "width: 600px;" : "max-width: 500px;" } })
+                            @Html.ValidationMessageFor(model => model.Nombre, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row modal-footer" style="border-top: 1px solid #ddd;">
+            @{
+                var width = !Request.Browser.IsMobileDevice ? "40%" : "70%";
+            }
+            <div style="float: right;width:@width">
+                <div class="input-group">
+                    <div class="col-md-6">
+                        <button class="btn btn-default" id="submit" type="submit">Guardar</button>
+                    </div>
+                    <div class="col-md-6">
+                        @Html.ActionLink("Cancelar", "Index", "MotivoNoCompra", new { @class = "btn  btn-block btn-default" })
+                    </div>
+                </div>
+            </div>
+            <div style="float:left">
+                <span id="progress" class="text-center" style="display: none;">
+                    <img src="/images/wait.gif" alt="Espere por favor" />
+                    Espere por favor..
+                </span>
+            </div>
+        </div>
+    </div>
+
+}
+
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script>
+
+        $(document).ready(function () {
+            $("[type='checkbox']").change(function () {
+                if ($(this).prop('checked')) {
+                    $(this).prev().addClass('glyphicon-ok-circle');
+                    $(this).prev().removeClass('glyphicon-unchecked');
+                }
+                else {
+                    $(this).prev().removeClass('glyphicon-ok-circle');
+                    $(this).prev().addClass('glyphicon-unchecked');
+                }
+            });
+            $(".tab-nav-wrapper li.active").click();
+            $($(".tab-nav-wrapper li.active a").attr("href")).show();
+
+            $(".tab-nav-wrapper li").click(function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                $(".tab-nav-wrapper li").removeClass("active");
+                $(this).addClass("active");
+
+                var target = $(this).find("a").attr("href");
+                $(".tab-content-wrapper").find(".tab-content").hide();
+                $(".tab-content-wrapper").find(target).show();
+            })
+
+        });
+
+    </script>
+}

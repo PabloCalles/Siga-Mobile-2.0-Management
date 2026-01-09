@@ -1,0 +1,193 @@
+﻿@model Softhouse.SigaMobile.Management.Models.TareaxUsuarioModel
+@using Softhouse.SigaMobile.BusinessComponent;
+@using Softhouse.SigaMobile.Entities;
+
+@{
+    ViewBag.Title = "Nueva Tarea";
+    ViewBag.Estados = UtilBC.GetEnumeracion(typeof(Enums.EstadoTareaUsuario), false).ToList();
+
+}
+<link href="~/Content/icheck-bootstrap.min.css" rel="stylesheet" />
+@*<link rel="stylesheet" href="https://cdn.rawgit.com/bantikyan/icheck-bootstrap/master/icheck-bootstrap.min.css">*@
+@*<h2>Edit</h2>*@
+
+
+@using (Html.BeginForm("Create", "Tarea", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    var isBackdoor = false;
+    var isSuperUser = false;
+    var empresaNombre = "";
+    var sucursalNombre = "";
+    var idSucursal = 0;
+    if (@Session["_user"] != null)
+    {
+        var user = (Softhouse.SigaMobile.Management.Models.UsuarioModel)Session["_user"];
+        isBackdoor = user.IsBackdoor;
+        isSuperUser = user.IsSuperUser;
+        empresaNombre = user.NombreEmpresa;
+        sucursalNombre = user.NombreSucursal;
+        idSucursal = user.IdSucursal;
+    }
+    <div style="padding:15px 30px 15px 30px;min-width:700px">
+        <div class="row">
+            <div class="col-md-12 col-lg-12">
+                <div class="form-horizontal">
+                    @*<hr style="border-bottom: 1px solid #ddd; margin-bottom: 10px" />*@
+                    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.Fecha, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice? "width:110px!important;":"" })
+                        <div class="col-md-8">
+                            @Html.EditorFor(model => model.Fecha, new { htmlAttributes = new { @class = "form-control dropdownlist", @autofocus = "autofocus" } })
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.Descripcion, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice? "width:110px!important;":"" })
+                        <div class="col-md-8">
+                            @Html.EditorFor(model => model.Descripcion, new { htmlAttributes = new { @class = "form-control dropdownlist" } })
+                            @Html.ValidationMessageFor(model => model.Descripcion, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.IdEmpresa, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice? "width:110px!important;":"" })
+                        <div class="col-md-8">
+                            @if (isBackdoor)
+                            {
+                                @Html.DropDownListFor(model => model.IdEmpresa,
+((IEnumerable<NumericValueSelectListItem>)ViewBag.Empresas).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == (Model == null ? 0 : Model.IdEmpresa) })
+, new { @class = "form-control dropdownlist", @autofocus = "autofocus" })
+                                @Html.ValidationMessageFor(model => model.IdEmpresa, "", new { @class = "text-danger" })
+                            }
+                            else
+                            {
+                                @Html.Label("NombreEmpresa", empresaNombre, htmlAttributes: new { @class = "control-label" })
+                            }
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.IdSucursal, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice? "width:110px!important;":"" })
+                        <div class="col-md-8">
+                            @if (idSucursal == 0 || isSuperUser)
+                            {
+                                @Html.DropDownListFor(model => model.IdSucursal,
+((IEnumerable<NumericValueSelectListItem>)ViewBag.Sucursales).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = Model.IdSucursal > 0 ? x.Value == Model.IdSucursal : false })
+, new { @class = "form-control dropdownlist" })
+                                @Html.ValidationMessageFor(model => model.IdSucursal, "", new { @class = "text-danger" })
+                            }
+                            else
+                            {
+                                @Html.Label("NombreSucursal", sucursalNombre, htmlAttributes: new { @class = "control-label" })
+                            }
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.IdUsuario, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice? "width:110px!important;":"" })
+                        <div class="col-md-8">
+                            @Html.DropDownListFor(model => model.IdUsuario,
+((IEnumerable<NumericValueSelectListItem>)ViewBag.Usuarios).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = Model.IdUsuario > 0 ? x.Value == Model.IdUsuario : false })
+, new { @class = "form-control dropdownlist" })
+                            @Html.ValidationMessageFor(model => model.IdUsuario, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.Recurrente, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "visibility:hidden;width:125px!important;" : "visibility:hidden;margin-left:15px;" })
+                        <div class="checkbox icheck-default col-md-7">
+                            @Html.CheckBoxFor(model => model.Recurrente)
+                            @Html.LabelFor(c => c.Recurrente)@*, new { @class = "col-sm-2 control-label" })*@
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.ObservacionUsuario, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice? "width:110px!important;":"" })
+                        <div class="col-md-8">
+                            @Html.EditorFor(model => model.ObservacionUsuario, new { htmlAttributes = new { @class = "form-control dropdownlist", @rows = "5" } })
+                            @Html.ValidationMessageFor(model => model.ObservacionUsuario, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.Estado, new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice? "width:110px!important;":"" })
+                        <div class="col-md-8">
+                            @Html.DropDownListFor(model => model.Estado,
+((IEnumerable<NumericValueSelectListItem>)ViewBag.Estados).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == (int)Model.Estado })
+, new { @class = "form-control dropdownlist" })
+                            @Html.ValidationMessageFor(model => model.Estado, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row modal-footer" style="border-top: 1px solid #ddd;">
+            @{ 
+                var width = !Request.Browser.IsMobileDevice ? "40%" : "60%";
+            }
+            <div style="float: right;width:@width">
+                <div class="input-group">
+                    <div class="col-md-6">
+                        <button class="btn btn-default" id="submit" value="Create" type="submit">Guardar</button>
+                    </div>
+                    <div class="col-md-6">
+                        @Html.ActionLink("Cancelar", "Index", "Tarea", new { @class = "btn btn-default" })
+                    </div>
+                </div>
+            </div>
+            <div style="float:left">
+                <span id="progress" class="text-center" style="display: none;">
+                    <img src="/images/wait.gif" alt="Espere por favor" />
+                    Espere por favor..
+                </span>
+            </div>
+        </div>
+    </div>
+}
+
+
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script>
+
+        $(document).ready(function () {
+            var url = '@Url.Action("SetSucursal", "Tarea")';
+            var branchs = $('#IdSucursal');
+            var users = $('#IdUsuario');
+
+            $('#IdEmpresa').change(function () {
+              $.getJSON(url, { idEmpresa: $(this).val() }, function(response) {
+                  branchs.empty();
+                  users.empty();
+                  var lstBranch = response[0];
+                  var lstUser = response[1];
+                  $.each(lstBranch, function (index, item) {
+                      branchs.append($('<option></option>').val(item.Value).text(item.Text));
+                  });
+                  $.each(lstUser, function (index, item) {
+                      users.append($('<option></option>').val(item.Value).text(item.Text));
+                  });
+              });
+            });
+            $('#IdSucursal').change(function () {
+                url = '@Url.Action("SetUsuario", "Tarea")';
+                var empresas = $('#IdImpresa');
+                var idEmpresa = empresas.val();
+
+                $.getJSON(url, { idSucursal: $(this).val(), idEmpresa: idEmpresa}, function (response) {
+                    // clear and add default (null) option
+                    users.empty();
+                    $.each(response, function (index, item) {
+                        users.append($('<option></option>').val(item.Value).text(item.Text));
+                    });
+                });
+            });
+            $("[type='checkbox']").change(function () {
+                if ($(this).prop('checked')) {
+                    $(this).prev().addClass('glyphicon-ok-circle');
+                    $(this).prev().removeClass('glyphicon-unchecked');
+                }
+                else {
+                    $(this).prev().removeClass('glyphicon-ok-circle');
+                    $(this).prev().addClass('glyphicon-unchecked');
+                }
+            });
+       });
+
+    </script>
+}

@@ -1,0 +1,297 @@
+﻿@model Softhouse.SigaMobile.Management.Models.UsuarioModel
+@using Softhouse.SigaMobile.Entities;
+
+@{
+    ViewBag.Title = "Inicio de sesión";
+}
+<link href="~/Content/icheck-bootstrap.min.css" rel="stylesheet" />
+
+@*<h2>Create</h2>*@
+
+@using (Html.BeginForm("Index", "Logueo", FormMethod.Post, new { usuario = Model }))
+{
+    @Html.AntiForgeryToken()
+    var style = Request.Browser.IsMobileDevice ? "" : "display: inline-block; margin-top: 50px; margin-right: 100px; width: 400px; text-align: center";
+<div class="form-horizontal" style="@style">
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @*<div class="form-group" style="margin-right: 0; margin-left: 0;margin-top:0;">
+            <div class="col-lg-12" style="width: 350px;margin-left: 20px;">
+                @Html.DropDownListFor(model => model.IdEmpresa,
+                ((IEnumerable<NumericValueSelectListItem>)ViewBag.Empresas).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == (Model == null ? 0 : Model.IdEmpresa) })
+                , new { @class = "form-control", @onchange = @"document.location.href = '/Logueo/SetSucursal?idEmpresa=' + this.options[this.selectedIndex].value;" })
+                @Html.ValidationMessageFor(model => model.IdEmpresa, "", new { @class = "text-danger" })
+            </div>
+        </div>*@
+
+    @if (@ViewBag.Changed == null || !@ViewBag.Changed)
+    {
+        if (Model == null || Model.IdEmpresa == 0)/*Perfil*/
+        {
+            <div class="row modal-footer" style="border-top:0px!important">
+                <div style="text-align:center;vertical-align:middle;">
+                    @if (!Request.Browser.IsMobileDevice)
+                    {
+                        <img width="58" height="62" src="~/Images/logoSH.png" style="margin-top:6px" /> <label style="font-family: Gordita Medium; font-size: 56px; vertical-align: top; padding-top: 2px; ">SoftHouse</label>
+                        <p style="font-family: Gordita Medium; font-size: 17px; color: #2D301F; font-weight: bold; margin-top: -10px;">Poder decidir con el foco en los resultados</p>
+                        @*<img width="64" height="68" src="~/Images/logoSH.png" /> <label style="font-family: 'Helvetica Neue', Roboto, Arial, 'Droid Sans', sans-serif; font-size: 62px; vertical-align: top; padding-top: 2px; ">SoftHouse</label>
+            <p style="font-family: 'Helvetica Neue', Roboto, Arial, 'Droid Sans' , sans-serif; font-size: 18px; color: #2D301F;font-weight:bold;margin-top:-10px;">Poder decidir con el foco en los resultados</p>*@
+                    }
+                    else
+                    {
+                        <img width="42" height="44" src="~/Images/logoSH.png" style="margin-top:6px" /> <label style="font-family: Gordita Medium; font-size: 44px; vertical-align: top; padding-bottom: 2px; ">SoftHouse</label>
+                        <p style="font-family: Gordita Medium; font-size: 13px; color: #2D301F; font-weight: bold; margin-top: -10px;">Poder decidir con el foco en los resultados</p>
+                        @*<img width="48" height="50" src="~/Images/logoSH.png" /> <label style="font-family: 'Helvetica Neue', Roboto, Arial, 'Droid Sans', sans-serif; font-size: 48px; vertical-align: top; padding-bottom: 2px; ">SoftHouse</label>
+            <p style="font-family: 'Helvetica Neue', Roboto, Arial, 'Droid Sans' , sans-serif; color: #2D301F;font-weight:bold;margin-top:-10px;">Poder decidir con el foco en los resultados</p>*@
+                    }
+                </div>
+            </div>
+
+
+            if (!Request.Browser.IsMobileDevice)
+            {
+                <div class="form-group" style="margin-right: 0; margin-left: 0; margin-top: 10px; margin-left: 15px;">
+                    <div style="width: 350px; margin-left: 10px; padding-left: 0px !important">
+                        @Html.LabelFor(model => model.Perfil, htmlAttributes: new { @class = "control-label col-md-4", @style = "float:none;left: -168px;" })
+                        @Html.EditorFor(model => model.Perfil, new { htmlAttributes = new { @class = "form-control", @autofocus = "autofocus", @placeholder = "Perfil de la Empresa", @onchange = @"document.location.href = '/Logueo/SetSucursalPorPerfil?perfil=' + this.value;" } })
+                        @Html.ValidationMessageFor(model => model.Perfil, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            }
+            else
+    {
+                <div class="form-group" style="margin-right: 0; margin-left: 0; margin-top: 10px;">
+                    <div style="margin-left: 15px; padding-left: 0px !important">
+                        @Html.LabelFor(model => model.Perfil, htmlAttributes: new { @class = "control-label col-md-4" })
+                        @Html.EditorFor(model => model.Perfil, new { htmlAttributes = new { @class = "form-control", @autofocus = "autofocus", @placeholder = "Perfil de la Empresa", @onchange = @"document.location.href = '/Logueo/SetSucursalPorPerfil?perfil=' + this.value;" } })
+                        @Html.ValidationMessageFor(model => model.Perfil, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            }
+            @*@Html.EditorFor(model => model.Perfil, new { htmlAttributes = new { @class = "form-control", @placeholder = "Perfil de la Empresa", @autofocus = "autofocus" } })*@
+            <div class="form-group" style="margin-right: 0; margin-left: 0;margin-top:40px;">
+                <button class="btn btn-default" style="width: 350px;" id="btnIngresar">Ingresar</button>
+            </div>
+            <div class="form-group error" style="margin-right: 0; margin-left: 0;margin-top:0;">
+                @if (@ViewBag.NotValidPerfil != null)
+                {
+                    <div class="form-group">
+                        <div class="col-md-4"></div>
+                        <div class="col-md-8">
+                            <label class="control-label text-danger"> @ViewBag.NotValidPerfil</label>
+                        </div>
+                    </div>
+                }
+            </div>
+            }
+        else /*Usuario Y Contraseña*/
+        {
+            <div class="row modal-footer" style="border-top:0px!important">
+                <div style="text-align:center;vertical-align:middle;">
+                    @if (!Request.Browser.IsMobileDevice)
+                    {
+                        <img width="58" height="62" src="~/Images/logoSH.png" style="margin-top:6px" /> <label style="font-family: Gordita Medium; font-size: 56px; vertical-align: top; padding-top: 2px; ">SoftHouse</label>
+                        <p style="font-family: Gordita Medium; font-size: 17px; color: #2D301F; font-weight: bold; margin-top: -10px;">Poder decidir con el foco en los resultados</p>
+                        @*<img width="64" height="68" src="~/Images/logoSH.png" /> <label style="font-family: 'Helvetica Neue', Roboto, Arial, 'Droid Sans', sans-serif; font-size: 62px; vertical-align: top; padding-top: 2px; ">SoftHouse</label>
+            <p style="font-family: 'Helvetica Neue', Roboto, Arial, 'Droid Sans' , sans-serif; font-size: 18px; color: #2D301F;font-weight:bold;margin-top:-10px;">Poder decidir con el foco en los resultados</p>*@
+                    }
+                    else
+                    {
+                        <img width="42" height="44" src="~/Images/logoSH.png" style="margin-top:6px" /> <label style="font-family: Gordita Medium; font-size: 44px; vertical-align: top; padding-bottom: 2px; ">SoftHouse</label>
+                        <p style="font-family: Gordita Medium; font-size: 13px; color: #2D301F; font-weight: bold; margin-top: -10px;">Poder decidir con el foco en los resultados</p>
+                        @*<img width="48" height="50" src="~/Images/logoSH.png" /> <label style="font-family: 'Helvetica Neue', Roboto, Arial, 'Droid Sans', sans-serif; font-size: 48px; vertical-align: top; padding-bottom: 2px; ">SoftHouse</label>
+                        <p style="font-family: 'Helvetica Neue', Roboto, Arial, 'Droid Sans' , sans-serif; color: #2D301F;font-weight:bold;margin-top:-10px;">Poder decidir con el foco en los resultados</p>*@
+                    }
+                </div>
+            </div>
+            <div class="form-group" style="margin-right: 0; margin-left: 0; margin-top: 10px; margin-left: 15px;">
+                <div style="width: 350px; margin-left: 15px; padding-left: 0px !important">
+                    @if (!Request.Browser.IsMobileDevice)
+                    {
+                        @Html.LabelFor(model => model.Email, htmlAttributes: new { @class = "control-label col-md-4", @style = "float:none;left: -164px;" })
+                    }
+                    else
+                    {
+                        @Html.LabelFor(model => model.Email, htmlAttributes: new { @class = "control-label col-md-4" })
+                    }
+                    @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @class = "form-control", @autofocus = "autofocus" , @placeholder = "Ingresá tu E-mail", autocomplete = "off" } })
+                    @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="form-group" style="margin-right: 0; margin-left: 0; margin-top: 0; margin-left: 15px;">
+                <div style="width: 350px; margin-left: 15px; padding-left: 0px !important;">
+                    @if (!Request.Browser.IsMobileDevice)
+                    {
+                        @Html.LabelFor(model => model.Password, htmlAttributes: new { @class = "control-label col-md-4", @style = "float:none;left: -128px;" })
+                    }
+                    else
+                    {
+                        @Html.LabelFor(model => model.Password, htmlAttributes: new { @class = "control-label col-md-4", @style = "float:none;" })
+                    }
+
+                    @*<div class="col-lg-12" style="width: 312px;margin-left: 20px;">*@
+                    <div class="input-group">
+                        @Html.PasswordFor(x => x.Password, new { @class = "form-control", @placeholder = "Contraseña", autocomplete = "off" })
+                        <div class="input-group-btn">
+                            <button id="verPassword" class="btn btn-default" type="button">
+                                <i class="glyphicon glyphicon-eye-open"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div style="text-align:center;"><a id="btnRestore" style="font-family: Gordita Medium; font-size: 14px; color: #2D301F; cursor: pointer; font-weight: bold;">¡Olvidé mi contraseña!</a></div>
+                    @Html.ValidationMessageFor(model => model.Password, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            if (!Request.Browser.IsMobileDevice)
+            {
+                <div class="form-group" style="margin-right: 0; margin-left: 0px;margin-top:40px;">
+                    <button class="btn btn-default" style="width: 350px;" id="submit" type="submit">
+                        Iniciar sesión
+                    </button>
+                </div>
+            }
+            else
+            {
+                <div class="form-group" style="margin-right: 0; margin-left: 15px;margin-top:40px;">
+                    <button class="btn btn-default" style="width: 100%;" id="submit" type="submit">
+                        Iniciar sesión
+                    </button>
+                </div>
+            }
+            <div class="form-group error">
+                @if (@ViewBag.NotValidUser != null)
+                {
+                    <div class="form-group">
+                        <div class="col-md-4"></div>
+                        <div class="col-md-8">
+                            <label class="control-label text-danger"> @ViewBag.NotValidUser</label>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+    }
+    else
+    {
+        <div class="row modal-footer" style="border-top:0px!important">
+            <div style="text-align:center;vertical-align:middle;">
+                @if (!Request.Browser.IsMobileDevice)
+                {
+                    <img width="58" height="62" src="~/Images/logoSH.png" style="margin-top:6px" /> <label style="font-family: Gordita Medium; font-size: 56px; vertical-align: top; padding-top: 2px; ">SoftHouse</label>
+                    <p style="font-family: Gordita Medium; font-size: 17px; color: #2D301F; font-weight: bold; margin-top: -10px;">Poder decidir con el foco en los resultados</p>
+                    @*<img width="64" height="68" src="~/Images/logoSH.png" /> <label style="font-family: 'Helvetica Neue', Roboto, Arial, 'Droid Sans', sans-serif; font-size: 62px; vertical-align: top; padding-top: 2px; ">SoftHouse</label>
+            <p style="font-family: 'Helvetica Neue', Roboto, Arial, 'Droid Sans' , sans-serif; font-size: 18px; color: #2D301F;font-weight:bold;margin-top:-10px;">Poder decidir con el foco en los resultados</p>*@
+                }
+                else
+                {
+                    <img width="42" height="44" src="~/Images/logoSH.png" style="margin-top:6px" /> <label style="font-family: Gordita Medium; font-size: 44px; vertical-align: top; padding-bottom: 2px; ">SoftHouse</label>
+                    <p style="font-family: Gordita Medium; font-size: 13px; color: #2D301F; font-weight: bold; margin-top: -10px;">Poder decidir con el foco en los resultados</p>
+                    @*<img width="48" height="50" src="~/Images/logoSH.png" /> <label style="font-family: 'Helvetica Neue', Roboto, Arial, 'Droid Sans', sans-serif; font-size: 48px; vertical-align: top; padding-bottom: 2px; ">SoftHouse</label>
+            <p style="font-family: 'Helvetica Neue', Roboto, Arial, 'Droid Sans' , sans-serif; color: #2D301F;font-weight:bold;margin-top:-10px;">Poder decidir con el foco en los resultados</p>*@
+                }
+            </div>
+        <div class="form-group" style="margin-right: 0; margin-left: 0;margin-top:40px;">
+            @if (!Request.Browser.IsMobileDevice)
+            {
+                <h4 class="appPath" style="color: #00B388 !important; width: 100%!important;">@ViewBag.Email</h4>
+            }
+            else
+            {
+                <h4 class="appPath" style="color: #00B388 !important; width: 95% !important;">@ViewBag.Email</h4>
+            }
+        </div>
+        <div class="form-group" style="margin-right: 0; margin-left: 0;margin-top:40px;">
+            <a href="/Logueo" class="btn btn-default" style="width: 350px;">
+                Continuar
+            </a>
+        </div>
+            </div>
+    }
+
+
+</div>
+        <div class="row modal-footer" style="border-top: 0px !important;width:400px; text-align: center">
+            <div style="text-align:center">
+                @if (Model == null || Model.IdEmpresa == 0)
+                {
+                    @*<button class="btn btn-default" style="width: 340px;" id="btnIngresar">Ingresar</button>*@
+                }
+                else
+                {
+                    @*<button class="btn btn-default" style="width: 340px;" id="submit" type="submit">
+                            Iniciar sesión
+                        </button>*@
+                }
+            </div>
+            <div style="float:left">
+                <span id="progress" class="text-center" style="display: none;">
+                    <img src="/images/wait.gif" alt="Espere por favor" />
+                    Espere por favor..
+                </span>
+            </div>
+        </div>
+
+    }
+
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script>
+      $('#verPassword').on('mousedown', function () {
+            $('#Password').attr("type", "text");
+        });
+
+    $('#verPassword').on('mouseup mouseleave', function () {
+        $('#Password').attr("type", "password");
+    });
+    $('#btnRestore').click(function (e) {
+        e.preventDefault();
+        var email = $('#Email').val();
+        window.location.href = "@Url.Action("Restore", "Logueo")" + "?mail=" + email;
+    });
+        $('#btnIngresar').click(function (e) {
+                $.ajax({
+                    async: false,
+                    url: '@Url.Action("SetSucursalPorPerfil", "Logueo")',
+                    data: { perfil: $('#Perfil').val() },
+                    type: 'POST',
+                    success: function (objOperations) {
+                        $("#frmLogin").html(objOperations);
+                    }
+                });
+
+        });
+
+        $(function () {
+            var orientation = (screen.orientation || {}).type || screen.mozOrientation || screen.msOrientation;
+           $.ajax({
+                type: "GET",
+                url: '@Url.Action("SetResolutionScreen", "Logueo")',
+                contentType: "application/json; charset=utf-8",
+               data: { "width": window.innerWidth, "height": window.innerHeight, "orientation": orientation},
+                dataType: "json",
+                success: function (response) {
+                },
+                failure: function (response) {
+                },
+                error: function (response) {
+                }
+            });
+
+        window.addEventListener('submit', logSubmit);
+        function logSubmit(event) {
+            //<img src="/images/wait.gif" alt="Espere por favor" />
+            //<i class="fa fa-spinner fa-spin"></i>
+            //var loadingText = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Iniciando...';
+            var loadingText = '<i class="fa fa-spinner fa-spin" style="font-size: 22px;margin-right: 10px;"></i> Iniciando...';
+            if ($("#submit").html() !== loadingText) {
+                $("#submit").data('original-text', $("#submit").html());
+                $("#submit").html(loadingText);
+
+            }
+            //$("#submit").submit(); //NO ES NECESARIO
+        }
+    })
+
+    </script>
+}

@@ -1,0 +1,144 @@
+﻿@model PagedList.IPagedList<Softhouse.SigaMobile.Management.Models.PrinterMobileModel>
+@using PagedList.Mvc;
+@{
+    ViewBag.Title = "Impresoras Móviles";
+}
+<link href="~/Content/PagedList.css" rel="stylesheet" type="text/css" />
+
+@using (Html.BeginForm("Index", "PrinterMobile", FormMethod.Get))
+{
+    <div class="row" style="padding: 15px 30px;">
+        <div style="float:right; width:62%;">
+            <div class="form-group">
+                @Html.TextBox("searchString", ViewBag.CurrentFilter as string, new
+                {
+                    @class = "form-control col-md-4",
+                    @placeholder = "Buscar por nombre bluetooth"
+                })
+                <span class="input-group-btn">
+                    <button type="submit" class="btn btn-default">Buscar</button>
+                </span>
+            </div>
+        </div>
+
+        <div style="float:left">
+            <a href="javascript:void(0);" onclick="editarPrinter(0)" class="btn btn-default">Nuevo</a>
+            @*@Html.ActionLink("Nuevo", "Create", "PrinterMobile", new { @class = "btn btn-default" })*@
+        </div>
+    </div>
+}
+
+<table class="table table-striped">
+    <tr class="webgrid-header" style="background-color: #00B388;">
+        <th class="webgrid-header">Nombre Bluetooth</th>
+        <th class="webgrid-header" style="background-color: #00B388; border-bottom: 1px solid #388573;"></th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@Html.DisplayFor(modelItem => item.PrinterMobileName)</td>
+            @*<td>
+                    <a href="@Url.Action("Edit", "PrinterMobile", new { id = item.Id })" title="Editar">
+                        <span class="fa fa-pencil-square-o" style="font-size:22px; color: #818181;"></span>
+                    </a>
+                    @Html.Raw("<a data-modal='' onclick='var result = confirm(\"¿Estás seguro de borrar esta impresora?\"); if (!result) { return false; }' href='/PrinterMobile/Delete/" + item.Id + "' id='" + item.Id + "' title='Eliminar'> <span class='fa fa-trash-o' style='font-size:22px; color:#818181;'></span> </a>")
+                </td>*@
+            <td>
+                <a href="javascript:void(0);" onclick="editarPrinter(@item.Id)" title="Editar">
+                    <span class="fa fa-pencil-square-o" style="font-size:22px; color: #818181;"></span>
+                </a>
+
+                <a href="javascript:void(0);" onclick="eliminarPrinter(@item.Id)" title="Eliminar">
+                    <span class="fa fa-trash-o" style="font-size:22px; color:#818181;"></span>
+                </a>
+            </td>
+        </tr>
+    }
+</table>
+
+<br />
+
+<div class="form-horizontal">
+    <div class="form-group">
+        <label class="control-label col-md-2">
+            Página @(Model.PageCount < Model.PageNumber ? 0 : Model.PageNumber) de @Model.PageCount
+        </label>
+
+        @Html.PagedListPager(Model, page => Url.Action("Index", "PrinterMobile", new
+        {
+            page,
+            sortOrder = ViewBag.CurrentSort,
+            currentFilter = ViewBag.CurrentFilter,
+            IdEmpresa = Session["idEmpresa"]
+        }),
+                  new PagedListRenderOptions
+                  {
+                      LinkToFirstPageFormat = "◄◄ ",
+                      LinkToPreviousPageFormat = "◄ ",
+                      LinkToNextPageFormat = " ►",
+                      LinkToLastPageFormat = " ►►",
+                      DisplayEllipsesWhenNotShowingAllPageNumbers = true,
+                      EllipsesFormat = "&#8230;",
+                      PageCountAndCurrentLocationFormat = "Página {0} de {1}."
+                  })
+    </div>
+</div>
+<script>
+  $(document).ready(function () {
+    const editUrlBase = '@Url.Action("Edit", "PrinterMobile")';
+
+    function editarPrinter(id) {
+        const url = id === 0
+            ? '@Url.Action("Create", "PrinterMobile")'
+            : '@Url.Action("Edit", "PrinterMobile")' + '/' + id;
+
+        /*alert('url =' + url);*/
+      $.ajax({
+        url: url,
+        method: 'GET',
+          success: function (data) {
+              /*console.log("Contenido recibido:", data);*/
+              $('#printerFormContainer').html(data).fadeIn(200);
+              setTimeout(() => {
+                  $('#PrinterMobileName').focus();
+              }, 100);
+        },
+        error: function () {
+          alert('No se pudo cargar el formulario de edición.');
+        }
+      });
+    }
+
+    // Ya tenés estas:
+    const indexUrl = '@Url.Action("Index", "PrinterMobile")';
+    const deleteUrlBase = '@Url.Action("Delete", "PrinterMobile")';
+
+    function volverALaLista() {
+      $.get(indexUrl, { searchString: $('#searchString').val(), IdEmpresa: '@Session["idEmpresa"]' }, function (data) {
+          $('#divPrinter').html(data);
+          $('#printerFormContainer').html('');
+
+      });
+    }
+
+    function eliminarPrinter(id) {
+      if (confirm("¿Estás seguro de eliminar esta impresora?")) {
+        $.post(deleteUrlBase + '/' + id, function () {
+          volverALaLista();
+        });
+      }
+    }
+
+    $('#formBusqueda').submit(function (e) {
+      e.preventDefault();
+      volverALaLista();
+    });
+
+    // Exponer globalmente si usás desde el HTML renderizado dinámicamente
+    window.editarPrinter = editarPrinter;
+    window.volverALaLista = volverALaLista;
+    window.eliminarPrinter = eliminarPrinter;
+  });
+</script>
+

@@ -1,0 +1,241 @@
+﻿@model List<Softhouse.SigaMobile.Management.Models.PhotoModel>
+@using Utils;
+@using Softhouse.SigaMobile.Entities;
+@*<style>
+        .modal-title {
+            display: inline;
+            margin-right: 10px;
+        }
+    </style>*@
+<style>
+    .hide-bullets {
+        list-style: none;
+        margin-left: -40px;
+        /*margin-top: 20px;*/
+    }
+
+    .thumbnail {
+        padding: 0;
+    }
+
+    .carousel-inner > .item > img, .carousel-inner > .item > a > img {
+        width: 500px !important;
+        height: 500px !important;
+    }
+
+    .carousel-inner > .item > img, .carousel-inner > .item > a {
+        height: 500px !important;
+    }
+</style>
+@{
+    if (Session["title"] != null)
+    {
+        ViewBag.Title = (string)Session["title"];
+    }
+    else
+    {
+        ViewBag.Title = "";
+
+    }
+    if (Session["codusu"] != null)
+    {
+        ViewBag.IdUsuario = (int)Session["codusu"];
+    }
+    else
+    {
+        ViewBag.IdUsuario = 0;
+    }
+    if (Session["sheetname"] != null)
+    {
+        ViewBag.Sheetname = (string)Session["sheetname"];
+    }
+    else
+    {
+        ViewBag.Sheetname = "";
+    }
+    if (Session["nomusu"] != null)
+    {
+        ViewBag.Nomusu = (string)Session["nomusu"];
+    }
+    else
+    {
+        ViewBag.Nomusu = "";
+    }
+}
+<div>
+    @{
+        var style = Request.Browser.IsMobileDevice ? "float:right;display:flex;" : "float:right;display:flex";
+
+    }
+    <div class="modal-header" style="background-color: #00B388;color:#ffffff!important">
+        <div style="@style">
+            @*<a id="exporttableMedPag" href="#" style="padding-right:5px" data-original-title="Exportar a Excel" data-toggle="tooltip" data-container="body" data-placement="bottom"><img width="16" height="21" style="margin-bottom:5px" class="img-color" src="/Images/file-excel-solid.png"></a>*@
+            <button type="button" id="btnClose" data-id="@ViewBag.IdUsuario"  data-nomusu="@ViewBag.Nomusu" data-name="@ViewBag.Sheetname" data-title="@ViewBag.Title" class="close" style="font-size: 26px !important;" data-original-title="Cerrar" data-toggle="tooltip" data-container="body" data-placement="bottom" data-dismiss="modal" aria-hidden="true">×</button>
+        </div>
+        <h4 class="modal-title" id="myModalImgLabel"></h4>
+    </div>
+    <div class="scroll_container" style=" overflow: hidden; max-height: 500px!important; max-width: 1200px;">
+        <div id="main_area">
+            <!-- Slider -->
+            <div class="row" style="max-height: 500px;">
+                <div class="col-sm-6" id="slider-thumbs">
+                    <!-- Bottom switcher of slider -->
+                    <ul class="hide-bullets">
+                        @for (int i = 0; i < Model.Count(); i++)
+                        {
+                            <li class="col-sm-3">
+                                <a class="thumbnail" id="carousel-selector-@i"><img src="@Model[i].ImagePath"></a>
+                                @*<div class="text-center">@Model[i].Id.EventName</div>*@
+                            </li>
+                        }
+                    </ul>
+                </div>
+                <div class="col-sm-6">
+                    <div id="slider">
+                        <!-- Top part of the slider -->
+                        <div class="row">
+                            <div id="carousel-bounding-box">
+                                <div class="carousel slide" id="myCarousel">
+                                    <!-- Carousel items -->
+                                    <div class="carousel-inner" style="text-align:center;">
+                                        @for (int i = 0; i < Model.Count(); i++)
+                                        {
+                                            string isactive;
+                                            if (i == 0)
+                                            {
+                                                isactive = "active";
+                                            }
+                                            else
+                                            {
+                                                isactive = "";
+                                            }
+                                            <div class="@isactive item" data-slide-number="@i" style="height: 500px !important;text-align:center">
+                                                <img src="@Model[i].ImagePath" height="500" style="margin-left:50px;">
+                                                @*<div class="text-center">@Model[i].EventName</div>*@
+                                            </div>
+                                        }
+                                    </div>
+                                    <!-- Carousel nav -->
+                                    <a class="left carousel-control" href="#myCarousel" role="button" data-slide="prev">
+                                        <span class="glyphicon glyphicon-chevron-left"></span>
+                                    </a>
+                                    <a class="right carousel-control" href="#myCarousel" role="button" data-slide="next">
+                                        <span class="glyphicon glyphicon-chevron-right"></span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!--/Slider-->
+            </div>
+        </div>
+    </div>
+</div>
+<script src="~/Scripts/table2excel.js"></script>
+@*<script src="http://www.jqueryscript.net/demo/Export-Html-Table-To-Excel-Spreadsheet-using-jQuery-table2excel/src/jquery.table2excel.js"></script>*@
+<script>
+    $(function () {
+           $("#btnClose").click(function ()
+            {
+                var $buttonClicked = $(this);
+                var title = $buttonClicked.attr('data-title');
+                var codusu = $buttonClicked.attr('data-id');
+                var nomusu = $buttonClicked.attr('data-nomusu');
+                var sheetname = $buttonClicked.attr('data-name');
+                var options = { "backdrop": "static", keyboard: true };
+                $.ajax({
+                    type: "GET",
+                    url: '@Url.Action("GetDetalleTareasPorUsuario", "Dashboard")',
+                    contentType: "application/json; charset=utf-8",
+                    data: { "title": title, "codusu": codusu },
+                    datatype: "json",
+                    success: function (data) {
+                        if ($(".modal-content").attr("style").startsWith("width: max-content;right: 40%;")) {
+                            $(".modal-content").attr("style", "width: max-content;");
+                        }
+                        $('#myModalContent').html(data);
+                        $('#modalDetalle').modal(options);
+                        $('#myModalLabel').html(title + " - " + nomusu);
+                        $('#modalDetalle').modal('show');
+                        $("#exporttable").attr("data-id", sheetname);
+
+
+                    },
+                    error: function () {
+                        alert("Dynamic content load failed.");
+                    }
+                });
+
+            });
+        $("#exporttableMedPag").click(function (e) {
+            var $buttonClicked = $(this);
+            var title = $buttonClicked.attr('data-id').replace("(", " ").replace(")", " ");
+            var fileName = title.replace(/ /g, "") + new Date().toISOString().replace(/[\-\:\.]/g, "") + ".xls";
+
+            //alert(fileName);
+            var table = $("#htmltableMedPag");
+
+            //var dt = new Date();
+            //var day = dt.getDate();
+            //var month = dt.getMonth() + 1;
+            //var year = dt.getFullYear();
+            //var hour = dt.getHours();
+            //var mins = dt.getMinutes();
+            //var postfix = day + "." + month + "." + year + "_" + hour + "." + mins;
+            ////creating a temporary HTML link element (they support setting file names)
+            //var a = document.createElement('a');
+            ////getting data from our div that contains the HTML table
+            //var data_type = 'data:application/vnd.ms-excel';
+            //var table_div = $("#htmltable");
+            //var table_html = table_div.outerHTML.replace(/ /g, '%20');
+            //a.href = data_type + ', ' + table_html;
+            ////setting the file name
+            //a.download = 'exported_table_' + postfix + '.xls';
+            ////triggering the function
+            //a.click();
+            ////just in case, prevent default behaviour
+            //e.preventDefault();
+
+            if (table && table.length) {
+                $(table).table2excel({
+                    sheetName: title,
+                    filename: fileName
+                });
+                //$(table).table2excel({
+                //    exclude: ".noExl",
+                //    name: title,
+                //    filename: fileName,
+                //    fileext: ".xlsx",
+                //    exclude_img: true,
+                //    exclude_links: true,
+                //    exclude_inputs: true,
+                //    preserveColors: true
+                //});
+            }
+        });
+        //$('[data-toggle="tooltip"]').tooltip()
+        $('#myCarousel').carousel({
+            interval: 5000
+        });
+
+        //Handles the carousel thumbnails
+        $('[id^=carousel-selector-]').click(function () {
+            var id_selector = $(this).attr("id");
+            try {
+                var id = /-(\d+)$/.exec(id_selector)[1];
+                console.log(id_selector, id);
+                jQuery('#myCarousel').carousel(parseInt(id));
+            } catch (e) {
+                console.log('Regex failed!', e);
+            }
+        });
+        // When the carousel slides, auto update the text
+        $('#myCarousel').on('slid.bs.carousel', function (e) {
+            var id = $('.item.active').data('slide-number');
+            $('#carousel-text').html($('#slide-content-' + id).html());
+        });
+    })
+
+</script>
+

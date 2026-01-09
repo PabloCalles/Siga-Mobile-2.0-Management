@@ -1,0 +1,52 @@
+﻿@model List<Softhouse.SigaMobile.Management.Models.SucursalModel>
+<div class="row" style="padding:15px 30px 15px 30px;">
+    <div style="float:right; width:62%;">
+        <div class="form-group">
+            @using (Html.BeginForm("NuevaSucursal", "Sucursal"))
+            {
+                @Html.TextBox("nombreSucursal", ViewBag.NuevaSucursal as string, new { @class = "form-control col-md-4", @placeholder = "Nombre sucursal" })
+                <button class="btn btn-default" id="NuevaSucursal" value="NuevaSucursal" type="submit">Nuevo</button>
+                @*@Html.Raw("<a data-modal='' class='btn btn-default' href='" +
+                    @Url.Action("Create", new { model = Model, nombre = ViewBag.NuevaSucursal }) + "'>Nuevo</a>")*@
+
+
+                @*@Html.ActionLink("Nuevo", "Create", "Sucursal", new
+               {
+                   model = Model
+               }
+            , new { @class = "btn btn-default" })*@
+                @*@Html.Raw("<a data-modal='' class='btn btn-default' href='/Sucursal/" + Model[0].IdEmpresa + "'>Nuevo</a>")*@
+            }
+        </div>
+    </div>
+</div>
+
+<table class="table table-striped">
+    <tr class="webgrid-header" style="background-color: #00B388;">
+        <th class="webgrid-header">Código</th>
+        <th class="webgrid-header">Nombre</th>
+        <th></th>
+    </tr>
+    @foreach (var sucursal in Model)
+    {
+        @Html.HiddenFor(model => sucursal.Id)
+        @Html.HiddenFor(model => sucursal.IdEmpresa)
+        @Html.HiddenFor(model => sucursal.Nombre)
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => sucursal.Id)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => sucursal.Nombre)
+            </td>
+            <td>
+                @Html.Raw("<a data-modal='' href='/Empresa/DeleteSucursal/" + sucursal.Id + "' id='" + sucursal.Id + "' title='Eliminar'> <span style='font-size:22px; color: #818181' class='fa fa-trash-o'> </span> </a>")
+            </td>
+        </tr>
+    }
+
+
+
+</table>
+
+

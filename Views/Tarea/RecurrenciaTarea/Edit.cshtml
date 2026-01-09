@@ -1,0 +1,126 @@
+﻿@model Softhouse.SigaMobile.Management.Models.RecurrenciaTareaxUsuarioModel
+@using Softhouse.SigaMobile.BusinessComponent;
+@using Softhouse.SigaMobile.Entities;
+
+@{
+    ViewBag.Title = "Actualizando Tarea";
+    ViewBag.Estados = UtilBC.GetEnumeracion(typeof(Enums.EstadoTareaUsuario), false).ToList();
+
+}
+<link href="~/Content/icheck-bootstrap.min.css" rel="stylesheet" />
+
+@*<link rel="stylesheet" href="https://cdn.rawgit.com/bantikyan/icheck-bootstrap/master/icheck-bootstrap.min.css">*@
+@*<h2>Edit</h2>*@
+
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.IdTarea)
+    @Html.HiddenFor(m => m.Id)
+    <div style="padding:15px 30px 15px 30px;min-width:700px">
+        <div class="row">
+            <div class="col-md-12 col-lg-12">
+                <div class="form-horizontal">
+                    @*<hr style="border-bottom: 1px solid #ddd; margin-bottom: 10px" />*@
+                    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.Fecha, htmlAttributes: new { @class = "control-label col-md-4", @style = "width:110px!important;" })
+                        <div class="col-md-8">
+                            @Html.EditorFor(model => model.Fecha, new { htmlAttributes = new { @class = "form-control widthMobile", @autofocus = "autofocus" } })
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.DescripcionTarea, htmlAttributes: new { @class = "control-label col-md-4", @style = "width:110px!important;" })
+                        <div class="col-md-8">
+                            @Html.Label("DescripcionTarea", Model.DescripcionTarea, htmlAttributes: new { @class = "control-label" })
+                        </div>
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.ObservacionUsuario, htmlAttributes: new { @class = "control-label col-md-4", @style = "width:110px!important;" })
+                            <div class="col-md-8">
+                                @Html.EditorFor(model => model.ObservacionUsuario, new { htmlAttributes = new { @class = "form-control widthMobile", @rows = "5" } })
+                                @Html.ValidationMessageFor(model => model.ObservacionUsuario, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.Estado, new { @class = "control-label col-md-4", @style = "width:110px!important;" })
+                            <div class="col-md-8">
+                                @Html.DropDownListFor(model => model.Estado,
+                               ((IEnumerable<NumericValueSelectListItem>)ViewBag.Estados).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == (int)Model.Estado })
+                               , new { @class = "form-control widthMobile" })
+                                @Html.ValidationMessageFor(model => model.Estado, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row modal-footer" style="border-top: 1px solid #ddd;">
+                @{
+                    var width = !Request.Browser.IsMobileDevice ? "40%" : "60%";
+                }
+                <div style="float: right;width:@width">
+                    <div class="input-group">
+                        <div class="col-md-6">
+                            <button class="btn btn-default" id="submit" type="submit">Guardar</button>
+                        </div>
+                        <div class="col-md-6">
+                            @Html.ActionLink("Cancelar", "Index", "Tarea", new { @class = "btn  btn-block btn-default" })
+                        </div>
+                    </div>
+                </div>
+                <div style="float:left">
+                    <span id="progress" class="text-center" style="display: none;">
+                        <img src="/images/wait.gif" alt="Espere por favor" />
+                        Espere por favor..
+                    </span>
+                </div>
+            </div>
+        </div>
+        }
+
+
+
+        @section Scripts {
+            @Scripts.Render("~/bundles/jqueryval")
+            <script>
+
+        $(document).ready(function () {
+            var url = '@Url.Action("SetSucursal", "Tarea")';
+            var branchs = $('#IdSucursal');
+            $('#IdEmpresa').change(function () {
+              $.getJSON(url, { idEmpresa: $(this).val() }, function(response) {
+                  // clear and add default (null) option
+                  branchs.empty();//.append($('<option></option>').val('').text('Seleccione Sucursal'));
+                $.each(response, function(index, item) {
+                  branchs.append($('<option></option>').val(item.Value).text(item.Text));
+                });
+              });
+            });
+            $('#IdSucursal').change(function () {
+                var url = '@Url.Action("SetUsuario", "Tarea")';
+                var users = $('#IdUsuario');
+                var empresas = $('#IdImpresa');
+                var idEmpresa = empresas.val();
+
+                $.getJSON(url, { idSucursal: $(this).val(), idEmpresa: idEmpresa}, function (response) {
+                    // clear and add default (null) option
+                    branchs.empty();//.append($('<option></option>').val('').text('Seleccione Sucursal'));
+                    $.each(response, function (index, item) {
+                        users.append($('<option></option>').val(item.Value).text(item.Text));
+                    });
+                });
+            });
+            $("[type='checkbox']").change(function () {
+                if ($(this).prop('checked')) {
+                    $(this).prev().addClass('glyphicon-ok-circle');
+                    $(this).prev().removeClass('glyphicon-unchecked');
+                }
+                else {
+                    $(this).prev().removeClass('glyphicon-ok-circle');
+                    $(this).prev().addClass('glyphicon-unchecked');
+                }
+            });
+       });
+
+            </script>
+        }

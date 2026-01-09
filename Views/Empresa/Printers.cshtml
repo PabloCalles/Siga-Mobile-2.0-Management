@@ -1,0 +1,23 @@
+﻿@model List<Softhouse.SigaMobile.Management.Models.PrinterMobileModel>
+   <table class="table reduceTable">
+       <tr class="webgrid-header">
+           <th class="webgrid-header">Nombre bluetooth</th>
+           <th class="webgrid-header"></th>
+       </tr>
+       @foreach (var printer in Model)
+       {
+           @Html.HiddenFor(model => printer.Id)
+           @Html.HiddenFor(model => printer.IdEmpresa)
+           <tr>
+               <td>
+                   @Html.DisplayFor(modelItem => printer.PrinterMobileName)
+               </td>
+               <td>
+                   @*@Html.Raw("<a data-modal='' href='/Empresa/DeleteSucursal/" + sucursal.Id + "' id='" + sucursal.Id + "' title='Eliminar'> <span style='font-size:22px; color: #818181' class='fa fa-trash-o'> </span> </a>")*@
+                   @Html.Raw("<a class='anchorDeletePrinter' data-id='" + printer.Id + "' title='Eliminar'> <span style='font-size:22px; color: #818181' class='fa fa-trash-o'> </a>")
+               </td>
+           </tr>
+       }
+   </table>
+
+

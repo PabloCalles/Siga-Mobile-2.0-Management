@@ -1,0 +1,228 @@
+﻿@model Softhouse.SigaMobile.Management.Models.ObjetivoxSucursalModel
+@using Softhouse.SigaMobile.BusinessComponent;
+@using Softhouse.SigaMobile.Entities;
+
+@{
+    ViewBag.Title = "Actualizando Objetivo Mensual";
+    ViewBag.Empresas = (IEnumerable<NumericValueSelectListItem>)UtilBC.GetEmpresasCombo();
+    ViewBag.Sucursales = (IEnumerable<NumericValueSelectListItem>)UtilBC.GetSucursalesCombo(Model.IdEmpresa, ((int)Enums.EstadoEntidad.Aceptado).ToString());
+
+}
+@*<link rel="stylesheet" href="https://cdn.rawgit.com/bantikyan/icheck-bootstrap/master/icheck-bootstrap.min.css">*@
+@*<h2>Edit</h2>*@
+
+@*<style>
+        .tabs {
+            height: 1475px;
+            width: 100%;
+            text-align: left;
+        }
+
+        .tab-nav-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            position: relative !important;
+            z-index: 999 !important;
+            top: 3px;
+        }
+
+        .tabs ul {
+            display: block;
+            /*width: max-content;*/
+            overflow-y: hidden;
+            margin: 0px;
+            padding-inline-start: 5px;
+        }
+
+            .tabs ul li {
+                display: inline-block;
+                border: 1px solid grey;
+                border-bottom: 1px solid #388573;
+                background-color: white;
+            }
+
+                .tabs ul li.active {
+                    border: 1px solid #388573;
+                    border-bottom: 3px solid white;
+                }
+
+                .tabs ul li a {
+                    text-decoration: none;
+                    color: #00B388;
+                    padding: 10px;
+                    line-height: 25px;
+                    position: relative;
+                    font-weight: bold;
+                }
+
+        .tab-content-wrapper {
+            position: relative !important;
+            z-index: 1 !important;
+            border: 1px solid #388573;
+            padding: 20px;
+            min-height: 40px;
+        }
+    </style>*@
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.IdEmpresa)
+    @Html.HiddenFor(m => m.IdSucursal)
+    @Html.HiddenFor(m => m.Id)
+
+    var isBackdoor = false;
+    var isSuperUser = false;
+    var empresaNombre = "";
+    if (@Session["_user"] != null)
+    {
+        var user = (Softhouse.SigaMobile.Management.Models.UsuarioModel)Session["_user"];
+        isBackdoor = user.IsBackdoor;
+        isSuperUser = user.IsSuperUser;
+        empresaNombre = user.NombreEmpresa;
+    }
+    <div style="padding:15px 30px 15px 30px;min-width:700px">
+        <div class="row">
+            <div class="col-md-12 col-lg-12">
+                <div class="form-horizontal">
+                    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.IdEmpresa, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:159px!important;" : "" })
+                        <div class="col-md-8">
+                            @if (isBackdoor)
+                            {
+                                @Html.DropDownListFor(model => model.IdEmpresa,
+                                ((IEnumerable<NumericValueSelectListItem>)ViewBag.Empresas).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == (Model == null ? 0 : Model.IdEmpresa) })
+                                , new { @class = "form-control widthMobile", @autofocus = "autofocus" })
+                                @Html.ValidationMessageFor(model => model.IdEmpresa, "", new { @class = "text-danger" })
+                            }
+                            else
+                            {
+                                @Html.Label("NombreEmpresa", empresaNombre, htmlAttributes: new { @class = "control-label" })
+                            }
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.IdSucursal, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:159px!important;" : "" })
+                        <div class="col-md-8">
+                            @Html.DropDownListFor(model => model.IdSucursal,
+                            ((IEnumerable<NumericValueSelectListItem>)ViewBag.Sucursales).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = Model.IdSucursal > 0 ? x.Value == Model.IdSucursal : false })
+                            , new { @class = "form-control widthMobile" })
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.IdZona, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:159px!important;" : "" })
+                        <div class="col-md-8">
+                            @Html.DropDownListFor(model => model.IdZona,
+                            ((IEnumerable<NumericValueSelectListItem>)ViewBag.Zonas).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = Model.IdZona > 0 ? x.Value == Model.IdZona : false })
+                            , new { @class = "form-control widthMobile" })
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.IdVendedor, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:159px!important;" : "" })
+                        <div class="col-md-8">
+                            @Html.DropDownListFor(model => model.IdVendedor,
+                            ((IEnumerable<NumericValueSelectListItem>)ViewBag.Vendedores).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = Model.IdVendedor > 0 ? x.Value == Model.IdVendedor : false })
+                            , new { @class = "form-control widthMobile" })
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.IdDepartamento, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:159px!important;" : "" })
+                        <div class="col-md-8">
+                            @Html.DropDownListFor(model => model.IdDepartamento,
+                            ((IEnumerable<NumericValueSelectListItem>)ViewBag.Departamentos).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = Model.IdDepartamento > 0 ? x.Value == Model.IdDepartamento : false })
+                            , new { @class = "form-control widthMobile" })
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.Tipo, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:159px!important;" : "" })
+                        <div class="col-md-8">
+                            @Html.DropDownListFor(model => model.Tipo,
+                            ((IEnumerable<NumericValueSelectListItem>)ViewBag.Tipos).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == (int)Model.Tipo  })
+                            , new { @class = "form-control widthMobile" })
+                            @Html.ValidationMessageFor(model => model.Tipo, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        @{
+                            var widthlbl = Request.Browser.IsMobileDevice ? "style =\"width:159px!important;\"" : "";
+                        }
+                        @Html.Raw("<label class=\"control-label col-md-4\" " + widthlbl + ">Período</label>")
+                        @*@Html.LabelFor(model => model.StartMonthYear, htmlAttributes: new { @class = "control-label col-md-4" })*@
+                        <div class="col-md-3">
+                            @Html.DropDownListFor(model => model.Mes,
+                            ((IEnumerable<SelectListItem>)ViewBag.Months).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = Model.Mes > 0 ? x.Value == Model.Mes.ToString() : false })
+                            , new { @class = "form-control", @style = Request.Browser.IsMobileDevice ? "width:169px!important;" : "" })
+                            @Html.ValidationMessageFor(model => model.Mes, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="col-md-3" style="padding-left: 5px">
+                            @Html.DropDownListFor(model => model.Anio,
+                            ((IEnumerable<SelectListItem>)ViewBag.Years).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = Model.Anio > 0 ? x.Value == Model.Anio.ToString() : false })
+                            , new { @class = "form-control" })
+                            @*@Html.EditorFor(model => model.StartMonthYear, new { @class = "form-control month-picker" })*@
+                            @*@Html.EditorFor(model => model.Nombre, new { htmlAttributes = new { @class = "form-control" } })*@
+                            @Html.ValidationMessageFor(model => model.Anio, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.Valor, htmlAttributes: new { @class = "control-label col-md-4" })
+                        <div class="col-md-8">
+                            @Html.EditorFor(model => model.Valor, new { htmlAttributes = new { @class = "form-control widthMobile" } })
+                            @Html.ValidationMessageFor(model => model.Valor, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row modal-footer" style="border-top: 1px solid #ddd;">
+            @{
+                var width = !Request.Browser.IsMobileDevice ? "40%" : "60%";
+            }
+            <div style="float: right;width:@width">
+                <div class="input-group">
+                    <div class="col-md-6">
+                        <button class="btn btn-default" id="submit" type="submit">Guardar</button>
+                    </div>
+                    <div class="col-md-6">
+                        @Html.ActionLink("Cancelar", "Index", "Usuario", new { @class = "btn  btn-block btn-default" })
+                    </div>
+                </div>
+            </div>
+            <div style="float:left">
+                <span id="progress" class="text-center" style="display: none;">
+                    <img src="/images/wait.gif" alt="Espere por favor" />
+                    Espere por favor..
+                </span>
+            </div>
+        </div>
+    </div>
+
+}
+
+
+
+
+
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+<script>
+
+        $(document).ready(function () {
+            var url = '@Url.Action("SetSucursal", "Objetivo")';
+            var branchs = $('#IdSucursal');
+            $('#IdEmpresa').change(function() {
+              $.getJSON(url, { idEmpresa: $(this).val() }, function(response) {
+                  // clear and add default (null) option
+                  branchs.empty();//.append($('<option></option>').val('').text('Seleccione Sucursal'));
+                $.each(response, function(index, item) {
+                  branchs.append($('<option></option>').val(item.Value).text(item.Text));
+                });
+              });
+            });
+            $('.decimal-number').bind('keyup', function (e) {
+                $(this).val($(this).val().replace(/,/g, '.'));
+            });
+        });
+</script>
+}

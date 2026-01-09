@@ -1,0 +1,29 @@
+﻿@model List<Softhouse.SigaMobile.Management.Models.JornadaLaboralModel>
+   <table class="table reduceTable">
+       <tr class="webgrid-header">
+           <th class="webgrid-header">Apertura</th>
+           <th class="webgrid-header">Cierre</th>
+           <th class="webgrid-header">Vendedor</th>
+           <th class="webgrid-header"></th>
+       </tr>
+       @foreach (var jornada in Model)
+       {
+           @Html.HiddenFor(model => jornada.Id)
+           @Html.HiddenFor(model => jornada.CodigoVendedor)
+           @Html.HiddenFor(model => jornada.FechaApertura)
+           @Html.HiddenFor(model => jornada.FechaCierre)
+           <tr>
+               <td>
+                   @Html.DisplayFor(modelItem => jornada.FechaApertura)
+               </td>
+               <td>
+                   @Html.DisplayFor(modelItem => jornada.FechaCierre)
+               </td>
+               <td>
+                   @Html.DisplayFor(modelItem => jornada.CodigoVendedor)
+               </td>
+           </tr>
+       }
+   </table>
+
+

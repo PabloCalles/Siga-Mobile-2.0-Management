@@ -1,0 +1,209 @@
+﻿@model CustomPagedList<Softhouse.SigaMobile.Management.Models.TareaxUsuarioModel>
+@using PagedList.Mvc;
+@using Softhouse.SigaMobile.BusinessComponent;
+@using Softhouse.SigaMobile.Entities;
+
+<link href="~/Content/PagedList.css" rel="stylesheet" type="text/css" />
+
+@{
+    ViewBag.Title = "Tareas por Usuarios";
+    //Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@*<p>
+        @Html.ActionLink("Create New", "Create")
+    </p>*@
+
+@using (Html.BeginForm("Index", "Tarea", FormMethod.Get, new { id = "friendform" }))
+{
+    var isBackdoor = false;
+    var isSupervisor = false;
+    var empresaNombre = "";
+    var sucursalNombre = "";
+    var idSucursal = 0;
+    if (@Session["_user"] != null)
+    {
+        var user = (Softhouse.SigaMobile.Management.Models.UsuarioModel)Session["_user"];
+        isBackdoor = user.IsBackdoor;
+        isSupervisor = user.IsSuperUser;
+        empresaNombre = user.NombreEmpresa;
+        sucursalNombre = user.NombreSucursal;
+        idSucursal = user.IdSucursal;
+    }
+
+    var padding = Request.Browser.IsMobileDevice ? "15px 30px 15px 0px" : "15px 30px 15px 30px";
+    var minwidth = Request.Browser.IsMobileDevice ? "70%" : "82%";
+
+    <div class="row" style="padding:@padding;">
+        <div style="float:right; width:@minwidth;">
+            <div class="input-group">
+                @if (isBackdoor)
+                {
+                    @Html.DropDownListFor(x => x.IdEmpresa,
+               ((IEnumerable<NumericValueSelectListItem>)ViewBag.Empresas).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == (Model == null ? 0 : Model.IdEmpresa) })
+               , new { @class = "form-control col-md-3 widthMobile", @style = "font-family: Gordita Medium!important;font-size: 14px !important;" })
+                }
+                else
+                {
+                    @*@Html.Label(empresaNombre, htmlAttributes: new { @class = "control-label col-md-6" })*@
+                    @Html.Label("NombreEmpresa", empresaNombre, htmlAttributes: new
+                    {
+                        @class = "control-label " +
+                   (isSupervisor ? "col-md-4" : "col-md-3"),
+                        @style = "font-family: Gordita Medium !important;font-size: 14px !important;margin-top: 10px"
+                    })
+
+                }
+                @if (idSucursal == 0)
+                {
+                    @Html.DropDownListFor(x => x.IdSucursal,
+              ((IEnumerable<NumericValueSelectListItem>)ViewBag.Sucursales).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == (Model == null ? 0 : Model.IdSucursal) })
+              , new { @class = "form-control col-md-3 widthMobile", @style = "font-family: Gordita Medium!important;font-size: 14px !important;" })
+                }
+                else
+                {
+                    @Html.Label("NombreSucursal", sucursalNombre, htmlAttributes: new
+                    {
+                        @class = "control-label " +
+                   (isSupervisor ? "col-md-4" : "col-md-3"),
+                        @style = "font-family: Gordita Medium !important;font-size: 14px !important;margin-top: 10px"
+                    })
+                    @*@Html.Label(empresaNombre, htmlAttributes: new { @class = "control-label col-md-6" })*@
+                    @*@Html.Label("NombreSucursal", sucursalNombre, htmlAttributes: new { @class = "control-label col-md-3", @style = "margin-top: 10px" })*@
+
+                }
+                @Html.DropDownListFor(model => model.IdUsuario,
+((IEnumerable<NumericValueSelectListItem>)ViewBag.Usuarios).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = Model.IdUsuario > 0 ? x.Value == Model.IdUsuario : false })
+, new { @class = "form-control dropdownlist" })
+
+                @Html.DropDownList("estado", ((IEnumerable<NumericValueSelectListItem>)ViewBag.Estados).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == (int)ViewBag.Estado })
+                , new { @class = "form-control col-md-3 widthMobile" })
+                @Html.TextBox("SearchString", ViewBag.CurrentFilter as string, new { @class = "form-control col-md-4", @placeholder = "Buscar por Usuario / Tarea" })
+                <span class="input-group-btn">
+                    <button id="btnsubmit" type="submit" class="btn btn-default">Buscar</button>
+                </span>
+            </div>
+        </div>
+        <div style="float:left">
+            @Html.ActionLink("Nuevo", "Create", "Tarea", new { @class = "btn btn-default" })
+            @Html.ActionLink("Exportar", "Export", "Tarea", new { @class = "btn btn-default" })
+        </div>
+    </div>
+
+}
+
+<table class="table table-striped">
+    <tr class="webgrid-header" style="background-color: #00B388;">
+        <th class="webgrid-header">Tarea</th>
+        @if (!Request.Browser.IsMobileDevice)
+        {
+
+            <th class="webgrid-header">Fecha</th>
+            <th class="webgrid-header">Usuario</th>
+        }
+        <th class="webgrid-header" style="text-align:right">Recurrente</th>
+        <th class="webgrid-header"></th>
+    </tr>
+
+    @foreach (var item in Model.Page)
+    {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.Descripcion)
+            </td>
+            @if (!Request.Browser.IsMobileDevice)
+            {
+                <td>
+                    @Html.Raw("<span>" + (item.Fecha.HasValue ? item.Fecha.Value.ToString("dd/MM/yyyy") : "") + "</span>")
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.NombreUsuario)
+                </td>
+            }
+            <td style="text-align:right">
+                @Html.Raw("<span style='font-size:20px; color: black' class='glyphicon glyphicon-" + (item.Recurrente ? "check" : "unchecked") + "'> </span>")
+            </td>
+            <td>
+                @Html.Raw("<a data-modal='' href='/Tarea/Edit/" + item.Id + "' id='" + item.Id + "' title='Editar'> <span style='font-size:22px; color: #818181' class='fa fa-pencil-square-o'></span></a><a data-modal='' href='/Tarea/Delete/" + item.Id + "' id='" + item.Id + "' title='Eliminar'> <span style='font-size:22px; color: #818181' class='fa fa-trash-o'> </span> </a>")
+            </td>
+        </tr>
+        if (Request.Browser.IsMobileDevice)
+        {
+            <tr>
+                <td colspan="3">
+                    Fecha: @Html.Raw("<span>" + (item.Fecha.HasValue ? item.Fecha.Value.ToString("dd/MM/yyyy") : "") + "</span>") Usuario: @Html.DisplayFor(modelItem => item.NombreUsuario)
+                </td>
+            </tr>
+        }
+
+    }
+
+</table>
+<br />
+<div class="form-horizontal">
+    <div class="form-group">
+        <label class="control-label col-md-2">Página @(Model.Page.PageCount < Model.Page.PageNumber ? 0 : Model.Page.PageNumber) de @Model.Page.PageCount</label>
+        @Html.PagedListPager(Model.Page, page => Url.Action("Index",
+                new
+                {
+                    page,
+                    sortOrder = ViewBag.CurrentSort,
+                    currentFilter = ViewBag.CurrentFilter,
+                    IdSucursal = Model.IdSucursal,
+                    IdEmpresa = Model.IdEmpresa,
+                    IdUsuario = Model.IdUsuario,
+                    estado = (int)ViewBag.Estado
+                })
+            , new PagedListRenderOptions
+            {
+                LinkToFirstPageFormat = "◄◄ "
+                ,
+                LinkToPreviousPageFormat = "◄ "
+                ,
+                LinkToNextPageFormat = " ►"
+                ,
+                LinkToLastPageFormat = " ►►"
+                ,
+                DisplayEllipsesWhenNotShowingAllPageNumbers = true
+                ,
+                EllipsesFormat = "&#8230;"
+                ,
+                PageCountAndCurrentLocationFormat = "Página {0} de {1}."
+
+            }
+            )
+    </div>
+</div>
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+<script>
+
+        $(document).ready(function () {
+            var branchs = $('#IdSucursal');
+            var users = $('#IdUsuario');
+      $('#IdEmpresa').change(function () {
+                   var url = '@Url.Action("SetSucursal", "Tarea")';
+         if ($(this).val() != "0") {
+                    $.getJSON(url, { idEmpresa: $(this).val() }, function (response) {
+                        // clear and add default (null) option
+                        branchs.empty();//.append($('<option></option>').val('').text('Seleccione Sucursal'));
+                        users.empty();
+                       var lstBranch = response[0];
+                        var lstUser = response[1];
+                        $.each(lstBranch, function (index, item) {
+                            branchs.append($('<option></option>').val(item.Value).text(item.Text));
+                        });
+                        $.each(lstUser, function (index, item) {
+                            users.append($('<option></option>').val(item.Value).text(item.Text));
+                        });
+                    });
+                } else {
+             branchs.empty();
+             users.empty();
+             branchs.append($('<option></option>').val(0).text("Seleccione Sucursal"));
+             users.append($('<option></option>').val(0).text("Seleccione Usuario"));
+                }
+            });
+      });
+</script>
+}

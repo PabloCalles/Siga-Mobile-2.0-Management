@@ -1,0 +1,267 @@
+﻿@model PagedList.IPagedList<Softhouse.SigaMobile.Management.Models.ObjetivoxSucursalModel>
+@using PagedList.Mvc;
+@using Softhouse.SigaMobile.BusinessComponent;
+@using Softhouse.SigaMobile.Entities;
+
+<link href="~/Content/PagedList.css" rel="stylesheet" type="text/css" />
+
+@{
+    ViewBag.Title = "Objetivos";
+}
+
+
+<style>
+    .btn-default:active,
+    .btn-default.active,
+    .open > .dropdown-toggle.btn-default {
+        background-color: white !important;
+        border-color: #388573;
+    }
+
+    .form-group .bootstrap-select {
+        background-color: white !important;
+    }
+
+    .dropdown .bootstrap-select {
+        background-color: white !important;
+    }
+
+    .btn-default {
+        border: 1px solid #ccc;
+    }
+
+    .bootstrap-select > .dropdown-toggle {
+        background-color: white !important;
+        color: #555555 !important;
+    }
+
+    .bootstrap-select .dropdown-toggle:focus {
+        border: 1px solid #00B388 !important;
+        outline: 0px !important;
+        outline-offset: 0px !important;
+    }
+
+    .bootstrap-select .dropdown-toggle:active {
+        border: 1px solid #00B388 !important;
+        outline: 0px !important;
+        outline-offset: 0px !important;
+    }
+
+    .caretddl {
+        color: #080808 !important;
+        font-weight: bold;
+        font-size: 16px;
+        vertical-align: middle;
+        margin-right: -6px;
+    }
+    div.dropdown.bootstrap-select.form-control.bs3 {
+        max-width: 350px;
+        margin-right: 57px;
+    }
+
+</style>
+@{ 
+    var isBackdoor = false;
+    var isSupervisor = false;
+    var empresaNombre = "";
+    var vendedorNombre = "";
+    if (@Session["_user"] != null)
+    {
+        var user = (Softhouse.SigaMobile.Management.Models.UsuarioModel)Session["_user"];
+        isBackdoor = user.IsBackdoor;
+        isSupervisor = user.IsSuperUser;
+        empresaNombre = user.NombreEmpresa;
+        var vendedores = (IEnumerable<NumericValueSelectListItem>)ViewBag.Vendedores;
+        if (!string.IsNullOrEmpty(user.NroVendedor))
+        {
+            vendedorNombre = vendedores.FirstOrDefault(z => z.Value == Convert.ToInt32(user.NroVendedor)).Text;
+        }
+    }
+}
+@using (Html.BeginForm("Index", "Objetivo", FormMethod.Get))
+{
+    <div class="row" style="padding:15px 30px 15px 30px;">
+        <div style="float:right; width:82%;">
+            <div class="form-group">
+                <span class="input-group-btn">
+                </span>
+            </div>
+            <div class="form-group">
+                <span class="input-group-btn">
+                    @if (isBackdoor)
+                    {
+                        @Html.DropDownList("empresa", ((IEnumerable<NumericValueSelectListItem>)ViewBag.Empresas).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString() })
+                             , new { @class = "form-control col-md-3 widthMobile", @style = "font-family: Gordita Medium !important;font-size: 14px !important;" })
+                    }
+                    else
+                    {
+                        @*@Html.Label(empresaNombre, htmlAttributes: new { @class = "control-label col-md-6" })*@
+                        @Html.Label("NombreEmpresa", empresaNombre, htmlAttributes: new { @class = "control-label col-md-3", @style = "width: 350px;font-family: Gordita Medium !important;font-size: 14px !important;margin-top: 10px" })
+
+                    }
+                    @Html.Label("noborrar1", "AL", htmlAttributes: new { @class = "control-label col-md-1", @style = "font-family: Gordita Medium !important;font-size: 14px !important;width: 57px!important;padding-top: 9px!important;color:transparent" })
+                    @Html.DropDownList("zona", ((IEnumerable<NumericValueSelectListItem>)ViewBag.Zonas).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString() })
+                        , new { @class = "form-control col-md-3 widthMobile", @style = "font-family: Gordita Medium !important;font-size: 14px !important;" })
+                    <button type="submit" class="btn btn-default">Buscar</button>
+                </span>
+            </div>
+            <div class="form-group">
+                <span class="input-group-btn">
+                    @if (isBackdoor || isSupervisor)
+                    {
+                        @Html.DropDownList("vendedor", ((IEnumerable<NumericValueSelectListItem>)ViewBag.Vendedores).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString() })
+                          , new { @class = "form-control col-md-3 widthMobile", @style = "font-family: Gordita Medium !important;font-size: 14px !important;" })
+                    }
+                    else
+                    {
+                        @Html.Label("NombreVendedor", vendedorNombre, htmlAttributes: new { @class = "control-label col-md-3", @style = "margin-top: 10px;font-family: Gordita Medium !important;font-size: 14px !important;" })
+
+                    }
+                    @*@Html.Label("noborrar2", "AL", htmlAttributes: new { @class = "control-label col-md-1", @style = "font-family: Gordita Medium !important;font-size: 14px !important;width: 57px!important;padding-top: 9px!important;color:transparent" })*@
+                    @Html.DropDownList("departamento", ((IEnumerable<NumericValueSelectListItem>)ViewBag.Departamentos).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString() })
+                      , new { @class = "form-control col-md-3 widthMobile", @style = "font-family: Gordita Medium !important;font-size: 14px !important;" })
+                    @*@Html.Label("noborrar3", "AL", htmlAttributes: new { @class = "control-label col-md-1", @style = "font-family: Gordita Medium !important;font-size: 14px !important;width: 57px!important;padding-top: 9px!important;color:transparent" })*@
+                    @Html.DropDownList("tipo", ((IEnumerable<NumericValueSelectListItem>)ViewBag.Tipos).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString() })
+                , new { @class = "form-control col-md-3 widthMobile", @style = "font-family: Gordita Medium !important;font-size: 14px !important;" })
+                </span>
+            </div>
+        </div>
+        <div style="float:left">
+            @Html.ActionLink("Nuevo", "Create", "Objetivo", new { @class = "btn btn-default" })
+            @*<a id="exporttable" href="#" class="btn btn-default" style="padding-right:5px" data-original-title="Exportar a Excel" data-toggle="tooltip" data-container="body" data-placement="bottom">Exportar</a>*@
+            @*@Html.ActionLink("Exportar", "Export", "Objetivo", new { @class = "btn btn-default" })*@
+            <a class="btn btn-default" data-original-title="Exportar a Excel" data-toggle="tooltip" data-container="body" data-placement="bottom"
+               href="/Objetivo/ExportData">Exportar</a>
+        </div>
+    </div>
+
+}
+
+<table class="table table-striped" id="htmltable">
+    <tr class="webgrid-header" style="background-color: #00B388;">
+        <th class="webgrid-header">Sucursal</th>
+        <th class="webgrid-header">Zona</th>
+        <th class="webgrid-header">Vendedor</th>
+        <th class="webgrid-header">Departamento</th>
+        <th class="webgrid-header">Tipo</th>
+        <th class="webgrid-header">Periodo</th>
+        <th class="webgrid-header" style="text-align:right">Objetivo</th>
+        <th class="webgrid-header"></th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+
+
+<tr>
+            <td>
+                @if (!string.IsNullOrEmpty(item.NombreSucursal))
+                {
+                    @Html.DisplayFor(modelItem => item.NombreSucursal)
+                }
+                else
+                { @Html.Raw("Todas") }
+            </td>
+            <td>
+                @if (!string.IsNullOrEmpty(item.NombreZona))
+                {
+                    @Html.DisplayFor(modelItem => item.NombreZona)
+                }
+                else
+                { @Html.Raw("Todas")}
+            </td>
+            <td>
+                @if (!string.IsNullOrEmpty(item.NombreVendedor))
+                {
+                    @Html.DisplayFor(modelItem => item.NombreVendedor)
+                }
+                else
+                { @Html.Raw("Todos")}
+            </td>
+            <td>
+                @if (!string.IsNullOrEmpty(item.NombreDepartamento))
+                {
+                    @Html.DisplayFor(modelItem => item.NombreDepartamento)
+                }
+                else
+                { @Html.Raw("Todos")}
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.TipoStr)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Periodo)
+            </td>
+            <td style="text-align:right">
+                @Html.DisplayFor(modelItem => item.Valor)
+            </td>
+            <td style="border:0px;">
+                @Html.Raw("<a data-modal='' href='/Objetivo/Edit/" + item.Id + "' id='" + item.Id + "' title='Editar'> <span style='font-size:22px; color: #818181' class='fa fa-pencil-square-o'> </span> </a>")
+                @Html.Raw("<a data-modal='' href='/Objetivo/Delete/" + item.Id + "' id='" + item.Id + "' title='Eliminar'> <span style='font-size:22px; color: #818181' class='fa fa-trash-o'> </span> </a>")
+            </td>
+        </tr>
+    }
+
+</table>
+<br />
+<div class="form-horizontal">
+    <div class="form-group">
+        <label class="control-label col-md-2">Página @(Model.PageCount < Model.PageNumber ? 0 : Model.PageNumber) de @Model.PageCount</label>
+        @Html.PagedListPager(Model, page => Url.Action("Index",
+                new { page, sortOrder = ViewBag.CurrentSort, currentFilter = ViewBag.CurrentFilter })
+            , new PagedListRenderOptions
+            {
+                LinkToFirstPageFormat = "◄◄ "
+                ,
+                     LinkToPreviousPageFormat = "◄ "
+                ,
+                     LinkToNextPageFormat = " ►"
+                ,
+                     LinkToLastPageFormat = " ►►"
+                ,
+                     DisplayEllipsesWhenNotShowingAllPageNumbers = true
+                ,
+                     EllipsesFormat = "&#8230;"
+                ,
+                     PageCountAndCurrentLocationFormat = "Página {0} de {1}."
+
+        }
+            )
+    </div>
+</div>
+<script>
+    $(function () {
+
+        $('#zona').attr('data-live-search', true);
+        $('#zona').selectpicker({ title: 'Seleccione Zona', size: 10 });
+        $('#tipo').attr('data-live-search', true);
+        $('#tipo').selectpicker({ title: 'Seleccione Tipo', size: 10 });
+        $('#departamento').attr('data-live-search', true);
+        $('#departamento').selectpicker({ title: 'Seleccione Departamento', size: 10 });
+        $('#vendedor').attr('data-live-search', true);
+        $('#vendedor').selectpicker({ title: 'Seleccione Vendedor', size: 10 });
+        $('.bs-caret').each(function () {
+            $(this).html('<span class="fa fa-angle-down caretddl" ></span>');
+        });
+
+        $("#exporttable").click(function (e) {
+            var $buttonClicked = $(this);
+            var title = '@ViewBag.Title';
+            @{
+                string OldString = ViewBag.Title;
+                var fileName = String.Concat(OldString.Where(c => !Char.IsWhiteSpace(c))) + DateTime.Now.ToString("yyyyMMddHHmmssfff") + ".xls";
+            }
+            //alert('@fileName');
+            var table = $("#htmltable");
+
+
+            if (table && table.length) {
+                $(table).table2excel({
+                    sheetName: title,
+                    filename: '@fileName'
+                });
+            }
+        });
+        $('[data-toggle="tooltip"]').tooltip()
+    })
+</script>

@@ -1,0 +1,232 @@
+﻿@model Softhouse.SigaMobile.Management.Models.PedidoModel
+
+<style>
+    .mapboxgl-ctrl-geocoder {
+        width: 600px !important;
+    }
+
+    .geocoder-dropdown-item {
+        padding: 5px !important;
+    }
+
+    .geocoder-dropdown-icon {
+        margin-right: 10px !important;
+        margin-top: 10px !important;
+    }
+
+    .mapboxgl-ctrl-geocoder--icon {
+        margin-top: 0px !important;
+        margin-right: 10px !important;
+    }
+
+    svg {
+        margin: 0px !important;
+    }
+
+    .geocoder-dropdown-text {
+        color: #5a3fc0 !important;
+        font-family: Gordita Medium !important;
+        font-size: larger;
+    }
+
+
+    #map {
+        top: 10%;
+        bottom: 0;
+        height: 85%;
+        position: absolute;
+        width: 85%;
+    }
+
+    #marker {
+        background-image: url('https://docs.mapbox.com/mapbox-gl-js/assets/washington-monument.jpg');
+        background-size: cover;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        cursor: pointer;
+    }
+
+    .mapboxgl-canvas {
+        width: 100% !important; /*1300px;*/
+        height: 100% !important;
+    }
+
+    .mapboxgl-popup {
+        font-family: Gordita Medium !important;
+        font-size: 14px !important;
+        max-width: max-content !important;
+        display: flex !important;
+        overflow-y: scroll !important;
+        background-color: white !important;
+        position: static !important;
+    }
+
+    .mapboxgl-map {
+        font-family: Gordita Medium !important;
+        font-size: 14px !important;
+    }
+</style>
+<div style="width:800px;height:600px">
+    <div class="modal-header">
+        @*<button type="button"  class="btn btn-success"><i class="fa fa-file-excel"></i></button>*@
+        <div style="float:right;display:flex;">
+            @*<a id="exporttable" href="#" style="padding-right:5px" data-original-title="Exportar a Excel" data-toggle="tooltip" data-container="body" data-placement="bottom"><img width="16" height="21" style="margin-bottom:5px" class="img-color" src="/Images/file-excel-solid.png"></a>*@
+            <button type="button" class="close" style="font-size: 26px!important;" data-original-title="Cerrar" data-toggle="tooltip" data-container="body" data-placement="bottom" data-dismiss="modal" aria-hidden="true">×</button>
+        </div>
+        <span class="modal-title" id="myModalLabel" style="font-family: Gordita Medium !important; font-size: 24px !important;"></span>
+
+    <div id="map" style="width: 790px; margin: 0; text-align: left;"></div>
+</div>
+
+
+<script>
+    mapboxgl.accessToken = 'pk.eyJ1Ijoic29mdGhvdXNlIiwiYSI6ImNsNmNpNjF2eTBnbGMzaW55eHIwdGEzZjQifQ.SKQ0HS7h_9ro89joU2dv8A';
+    var longitud = @Model.Longitud.ToString().Replace(",", ".");
+    var latitud = @Model.Latitud.ToString().Replace(",", ".");
+
+    var map = new mapboxgl.Map({
+        container: 'map',
+        style: 'mapbox://styles/mapbox/streets-v12',
+        center: [longitud, latitud],
+        zoom: 15
+    }).addControl(new mapboxgl.NavigationControl(), 'top-right');
+
+    map.addControl(
+        new mapboxgl.GeolocateControl({
+            positionOptions: {
+                enableHighAccuracy: true
+            },
+            trackUserLocation: true,
+            showUserHeading: true
+        })
+    );
+
+    map.on('load', function () {
+    var features = Array()
+    var latlng = Array()
+
+    feature = {
+        'type': 'Feature',
+        'geometry': {
+            'type': 'Point',
+            'coordinates': [longitud, latitud]
+        },
+        'properties': {
+           'title': '@Html.Raw(Model.NombreCliente)',
+            'color': '#00B388',
+            'rotation': '0',
+            'address': '@Html.Raw(Model.DireccionCliente)',
+            'items': '@Html.Raw(Model.CountItems)',
+            'amount': '@Html.Raw(Model.StrTotal)',
+            'origen': 'Pedido'
+        }
+    }
+    features.push(feature)
+
+
+
+    map.addSource("locations", {
+    "type": "geojson",
+    "data": {
+    "type": "FeatureCollection",
+    "features": features
+        }
+    })
+
+    map.addLayer({
+        'id': 'route',
+        'type': 'line',
+        'source': 'locations',
+        'layout': {
+            'line-join': 'round',
+            'line-cap': 'round'
+        },
+        'paint': {
+            'line-color': '#888',
+            'line-width': 4
+        }
+    });
+
+    features.forEach(function(marker) {
+        var popup = new mapboxgl.Popup({ offset: 15 })
+            .setHTML('<div class="mapbox-popup" style="padding:0.3rem 0.3rem 0;text-align:left; opacity:0.52;vertical-align: middle; " > '
+                + '<table><tr><td style="margin:1px;font-weight: bold;padding:2px;border-bottom: 1px solid ' + marker.properties.color + ';" > Cliente:</td><td style="margin:1px;font-weight: bold;padding:2px;border-bottom: 1px solid ' + marker.properties.color + ';" >' + marker.properties.title + '</td></tr>'
+                + '<tr><td style="margin:1px; color: #999;padding:2px;" > Direccion:</td><td style="margin:1px; color: #999;" >' + marker.properties.address + '</td></tr>'
+                + (marker.properties.origen=='Cliente'?'':'<tr><td style="margin:1px; color: #999;padding:2px;" > Total items:</td><td style="margin:1px; color: #999;" >' + marker.properties.items + '</td></tr>')
+                + '<tr><td style="margin:1px;' + (marker.properties.origen=='Cliente'?'': 'font-weight: bold;') + 'padding:2px;border-top: 1px solid ' + marker.properties.color + ';" >' + (marker.properties.origen=='Cliente'?'Geolocalización:':'Monto total:') + '</td><td style="margin:1px;' + (marker.properties.origen=='Cliente'?'': 'font-weight: bold;') + 'padding:2px;border-top: 1px solid ' + marker.properties.color + ';" >' + (marker.properties.origen=='Cliente'? marker.geometry.coordinates : marker.properties.amount) + '</td></tr>'
+                + '</table></div>');
+
+
+    new mapboxgl.Marker({ color: marker.properties.color, rotation: marker.properties.rotation })
+        .setLngLat(marker.geometry.coordinates)
+        .setPopup(popup)
+        .addTo(map);
+    });
+
+
+    map.resize();});
+
+</script>
+<script src="~/Scripts/table2excel.js"></script>
+<script>
+    $(function () {
+        var cantidad = '@Model.CountItems';
+        var total = '@Model.TotalComprobante';
+
+            $(".anchorImage").click(function ()
+            {
+                var $buttonClicked = $(this);
+                var title = $buttonClicked.attr('data-title');
+                var id = $buttonClicked.attr('data-id');
+                var sheetname = $buttonClicked.attr('data-name');
+
+                var options = { "backdrop": "static", keyboard: true };
+                $.ajax({
+                    type: "GET",
+                    url: '@Url.Action("GetDetalleImagen", "Dashboard")',
+                    contentType: "application/json; charset=utf-8",
+                    data: { "title": title, "id":id },
+                    datatype: "json",
+                    success: function (data) {
+                        if ($(".modal-content").attr("style") == "width: max-content;") {
+                            $(".modal-content").attr("style", "width: max-content;right: 40%;top:-30px");
+                        }
+                        $('#myModalContent').html(data);
+                    $('#modalDetalle').modal(options);
+                    $('#myModalImgLabel').html(sheetname + " - Imágenes cargadas");
+                    $('#modalDetalle').modal('show');
+                    },
+                    error: function () {
+                        //alert("Dynamic content load failed.");
+                    }
+                });
+
+            });
+        $("#btnsearchTar").click(function () {
+            var $buttonClicked = $(this);
+            var title = $buttonClicked.attr('data-title');
+            var filter = $('#SearchString').val();
+            var codtar = $buttonClicked.attr('data-codtar');
+            var sheetname = $("#exporttable").attr("data-id");
+            filterDetalle(title, filter, codtar, sheetname, cantidad, total);
+            //filterDetalle(title, filter, codtar, sheetname);
+
+        });
+        $("#exporttable").click(function (e) {
+            var $buttonClicked = $(this);
+            var title = $buttonClicked.attr('data-id');
+            var fileName = title.replace(/ /g, "") + new Date().toISOString().replace(/[\-\:\.]/g, "") + ".xls";
+
+            var table = $("#htmltable");
+            if (table && table.length) {
+                $(table).table2excel({
+                    sheetName: title,
+                    filename: fileName
+                });
+            }
+        });
+        $('[data-toggle="tooltip"]').tooltip()
+    })
+
+</script>

@@ -1,0 +1,236 @@
+﻿@model Softhouse.SigaMobile.Management.Models.TableroModel
+@using Softhouse.SigaMobile.Entities;
+<style>
+    .panel-title {
+        font-family: Gordita Medium;/*font-family: "Helvetica Neue", Roboto, Arial, "Droid Sans", sans-serif !important;*/
+        font-size: 13px !important;
+    }
+
+    .input-group {
+        font-family: Gordita Medium;/*font-family: "Helvetica Neue", Roboto, Arial, "Droid Sans", sans-serif !important;*/
+        font-size: 13px !important;
+    }
+
+    .btn-default {
+        font-family: Gordita Medium;/*font-family: "Helvetica Neue", Roboto, Arial, "Droid Sans", sans-serif !important;*/
+        font-size: 13px !important;
+    }
+
+    div.panel-heading h2:after {
+        border-left: 1px solid white;
+        content: "";
+        height: 44px;
+        left: 11px;
+        position: absolute;
+        top: -14px;
+    }
+
+    /*div.panel-title::after {
+        content: "\f107";*/
+    /* color: #333; */
+    /*top: -2px;
+        right: 0px;
+        position: absolute;
+        font-family: "FontAwesome";
+    }*/
+    div.panel-heading h2:before {
+        background: white;
+        bottom: auto;
+        content: "";
+        height: 8px;
+        left: 8px;
+        margin-top: 3px;
+        position: absolute;
+        right: auto;
+        width: 8px;
+        z-index: 1;
+        -webkit-border-radius: 50%;
+        -moz-border-radius: 50%;
+        border-radius: 50%;
+    }
+
+    .center-div {
+        width: 300px;
+        height: 300px;
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        margin-left: -150px;
+        margin-top: -150px;
+    }
+
+    .container-checkbox {
+        display: block;
+        position: relative;
+        padding-left: 25px;
+        /*margin-bottom: 12px;*/
+        cursor: pointer;
+        font-family: Gordita Medium;/*font-family: "Helvetica Neue", Roboto, Arial, "Droid Sans", sans-serif;*/
+        font-size: 10px;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+    }
+
+        /* Hide the browser's default checkbox */
+        .container-checkbox input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+            height: 0;
+            width: 0;
+        }
+
+    /* Create a custom checkbox */
+    .checkmark {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 16px;
+        width: 16px;
+        border-radius: 4px;
+        background-color: #eee;
+    }
+
+    /* On mouse-over, add a grey background color */
+    .container-checkbox:hover input ~ .checkmark {
+        background-color: #00b388;
+    }
+
+    /* When the checkbox is checked, add a blue background */
+    .container-checkbox input:checked ~ .checkmark {
+        background-color: #00b388;
+    }
+
+    /* Create the checkmark/indicator (hidden when not checked) */
+    .checkmark:after {
+        content: "";
+        position: absolute;
+        display: none;
+    }
+
+    /* Show the checkmark when checked */
+    .container-checkbox input:checked ~ .checkmark:after {
+        display: block;
+    }
+
+    /* Style the checkmark/indicator */
+    .container-checkbox .checkmark:after {
+        left: 5px;
+        top: 2px;
+        width: 5px;
+        height: 10px;
+        border: solid white;
+        border-width: 0 3px 3px 0;
+        -webkit-transform: rotate(45deg);
+        -ms-transform: rotate(45deg);
+        transform: rotate(45deg);
+    }
+
+    /*SCROLL BAR  modal-content */
+    /* Tamaño del scroll */
+    .scrollbar::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    /* Estilos barra (thumb) de scroll */
+    .scrollbar::-webkit-scrollbar-thumb {
+        background: #66C7B5;
+        border-radius: 4px;
+    }
+
+        .scrollbar::-webkit-scrollbar-thumb:active {
+            background-color: #00B388;
+        }
+
+        .scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #00B388; /*b3b3b3;*/
+            box-shadow: 0 0 2px 1px rgba(0, 0, 0, 0.2);
+        }
+
+    /* Estilos track de scroll */
+    .scrollbar::-webkit-scrollbar-track {
+        background: #e1e1e1;
+        border-radius: 4px;
+    }
+
+        .scrollbar::-webkit-scrollbar-track:hover,
+        .scrollbar::-webkit-scrollbar-track:active {
+            background: #d4d4d4;
+        }
+
+</style>
+@{
+    if (Session["Departamentos"] != null)
+    {
+        ViewBag.Departamentos = (IEnumerable<NumericValueSelectListItem>)Session["Departamentos"];
+    }
+    else
+    {
+        ViewBag.Departamentos = new List<NumericValueSelectListItem>();
+
+    }
+    if (Session["Vendedores"] != null)
+    {
+        ViewBag.Vendedores = (IEnumerable<NumericValueSelectListItem>)Session["Vendedores"];
+    }
+    else
+    {
+        ViewBag.Vendedores = new List<NumericValueSelectListItem>();
+
+    }
+}
+@using (Html.BeginForm("Index", "DashboardDirectSale", FormMethod.Get, new { tablero = Model }))
+{
+    <div class="panel-group" id="accordion" style="background-color: #343335; color:white;">
+        <div class="panel panel-default" style="background-color: #343335; color: white">
+            <div class="panel-heading" style="background-color: #343335; padding-bottom: 0; color: white; font-family: Gordita Medium !important; font-size: 15px !important;">
+                <h2 class="panel-title"></h2>
+                <h4 class="panel-title" data-toggle="collapse" data-target="#collapseCompOne" style="margin-left:25px">Otros</h4>
+            </div>
+            <div id="collapseCompOne" class="panel-collapse collapse" style="background-color: #343335; font-family: Gordita Medium !important; font-size: 15px !important; ">
+                <div class="panel-body">
+                    <div class="input-group">
+                        @Html.DropDownListFor(model => model.FiltroComparativo.IdDepartamento,
+                    ((IEnumerable<NumericValueSelectListItem>)ViewBag.Departamentos).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == Model.FiltroComparativo.IdDepartamento })
+                    , new { @class = "form-control", @style = "background-color: #fff; border-color: #00b388; border-radius: 10px; opacity: 0.90; font-family: Gordita Medium !important;font-size: 13px !important;" })
+                    @Html.DropDownListFor(model => model.FiltroComparativo.IdVendedor,
+                     ((IEnumerable<NumericValueSelectListItem>)ViewBag.VendedoresDS).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == Model.FiltroComparativo.IdVendedor })
+                     , new { @class = "form-control", @style = "background-color: #fff; border-color: #00b388; border-radius: 10px; opacity: 0.90; font-family: Gordita Medium !important;font-size: 13px !important;" })
+                    </div>
+                    </div>
+            </div>
+        </div>
+        <div class="panel panel-default" style="background-color: #343335; color: white">
+            <div class="panel-heading" style="background-color: #343335; padding-bottom: 0; color: white; font-family: Gordita Medium !important; font-size: 15px !important;">
+                <h2 class="panel-title"></h2>
+                <h4 class="panel-title" data-toggle="collapse" data-target="#collapseCompTwo" style="margin-left:25px">1º Período</h4>
+            </div>
+            <div id="collapseCompTwo" class="panel-collapse collapse" style="background-color: #343335; font-family: Gordita Medium !important; font-size: 15px !important;">
+                <div class="panel-body">
+                    <div class="input-group">
+                        @Html.EditorFor(model => model.FiltroComparativo.Fecha1Desde, new { htmlAttributes = new { @class = "form-control", @placeholder = "Fecha desde", @style = "background-color: #fff; border-color: #00b388; border-radius: 10px; opacity: 0.90; font-family: Gordita Medium !important;font-size: 13px !important;" } })
+                        @Html.EditorFor(model => model.FiltroComparativo.Fecha1Hasta, new { htmlAttributes = new { @class = "form-control", @placeholder = "Fecha hasta", @style = "background-color: #fff; border-color: #00b388; border-radius: 10px; opacity: 0.90; font-family: Gordita Medium !important;font-size: 13px !important;" } })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="panel panel-default" style="background-color: #343335; color: white">
+            <div class="panel-heading" style="background-color: #343335; padding-bottom: 0; color: white; font-family: Gordita Medium !important; font-size: 15px !important;">
+                <h2 class="panel-title"></h2>
+                <h4 class="panel-title" data-toggle="collapse" data-target="#collapseCompThree" style="margin-left:25px">2º Período</h4>
+            </div>
+            <div id="collapseCompThree" class="panel-collapse collapse" style="background-color: #343335">
+                <div class="panel-body">
+                    <div class="input-group">
+                        @Html.EditorFor(model => model.FiltroComparativo.Fecha2Desde, new { htmlAttributes = new { @class = "form-control", @placeholder = "Fecha desde", @style = "background-color: #fff; border-color: #00b388; border-radius: 10px; opacity: 0.90; font-family: Gordita Medium !important;font-size: 13px !important;" } })
+                        @Html.EditorFor(model => model.FiltroComparativo.Fecha2Hasta, new { htmlAttributes = new { @class = "form-control", @placeholder = "Fecha hasta", @style = "background-color: #fff; border-color: #00b388; border-radius: 10px; opacity: 0.90; font-family: Gordita Medium !important;font-size: 13px !important;" } })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button type="submit" id="btnsubmit" class="btn btn-default" style="position: absolute; right: 10%; margin-top: 15px;">Aplicar</button>
+    </div>
+
+}

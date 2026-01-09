@@ -1,0 +1,411 @@
+﻿@model SeguimientoFilterModel<Softhouse.SigaMobile.Management.Models.SeguimientoModel>
+
+@using Softhouse.SigaMobile.BusinessComponent;
+@using Softhouse.SigaMobile.Entities;
+@using Utils;
+
+<link href="~/Content/PagedList.css" rel="stylesheet" type="text/css" />
+<link href="~/Content/fontawesome/font-awesome.min.css" rel="stylesheet" />
+
+
+<style>
+    .btn-default:active,
+    .btn-default.active,
+    .open > .dropdown-toggle.btn-default {
+        background-color: white !important;
+        border-color: #388573;
+    }
+
+    .form-group .bootstrap-select {
+        background-color: white !important;
+    }
+
+    .dropdown .bootstrap-select {
+        background-color: white !important;
+    }
+
+    .btn-default {
+        border: 1px solid #ccc;
+    }
+
+    .bootstrap-select > .dropdown-toggle {
+        background-color: white !important;
+        color: #555555 !important;
+    }
+
+    .bootstrap-select .dropdown-toggle:focus {
+        border: 1px solid #00B388 !important;
+        outline: 0px !important;
+        outline-offset: 0px !important;
+    }
+
+    .bootstrap-select .dropdown-toggle:active {
+        border: 1px solid #00B388 !important;
+        outline: 0px !important;
+        outline-offset: 0px !important;
+    }
+
+    .caretddl {
+        color: #080808 !important;
+        font-weight: bold;
+        font-size: 16px;
+        vertical-align: middle;
+        margin-right: -6px;
+    }
+
+    .ckbx {
+        display: none;
+    }
+
+        .ckbx + label {
+            height: 20px;
+            width: 20px;
+            padding: 0px;
+            display: inline-block;
+            position: relative;
+        }
+
+            .ckbx + label::after {
+                content: '';
+                position: absolute;
+                left: 0;
+                top: 0;
+                right: 0;
+                bottom: 0;
+                background: white;
+                opacity: 0;
+            }
+
+        .ckbx:checked + label::after {
+            opacity: 0.7;
+        }
+    div.dropdown.bootstrap-select.form-control.bs3 {
+        max-width: 350px;
+        margin-right: 57px;
+    }
+</style>
+@{
+    ViewBag.Title = "Seguimiento de Preventa";
+    var fechaPedido = new DateTime();
+    //var FechaDesde = Model.FechaDesde;
+    //desde = Model.FechaDesde;
+    //var hasta = new DateTime();
+    var isBackdoor = false;
+    var isSupervisor = false;
+
+    var empresaNombre = "";
+    var vendedorNombre = "";
+    if (@Session["_user"] != null)
+    {
+        var user = (Softhouse.SigaMobile.Management.Models.UsuarioModel)Session["_user"];
+        isBackdoor = user.IsBackdoor;
+        isSupervisor = user.IsSuperUser;
+        empresaNombre = user.NombreEmpresa;
+        var vendedores = (IEnumerable<NumericValueSelectListItem>)ViewBag.VendedoresPV;
+
+        vendedorNombre = vendedores!=null && vendedores.Count()>1? vendedores.FirstOrDefault(z => z.Value == Convert.ToInt32(user.NroVendedor)).Text:"Sin Vendedor";
+
+    }
+    var styleModal = Request.Browser.IsMobileDevice ? "width: 99%" : "width: max-content;";
+
+}
+
+@*<p>
+        @Html.ActionLink("Create New", "Create")
+    </p>*@
+
+@using (Html.BeginForm("Index", "Preventa", FormMethod.Get, new { @id = "myForm" }))
+{
+    @Html.HiddenFor(m => m.ShowOrders)
+    @Html.HiddenFor(m => m.ShowPayments)
+    @Html.HiddenFor(m => m.ShowNotBuy)
+    @Html.HiddenFor(m => m.ShowUbiCliente)
+
+    <div class="row" style="padding:15px 30px 15px 30px;">
+        <div style="float:right; width:82%;">
+            <div class="form-group">
+                <span class="input-group-btn">
+                    @Html.TextBoxFor(x => Model.FechaDesde, "{0:yyyy-MM-dd}", new { @class = "form-control col-md-1", @type = "date", @placeholder = "Fecha desde", @style = "width: 140px!important;font-family: Gordita Medium !important;font-size: 14px !important;" })
+                    @Html.Label("AL", "AL", htmlAttributes: new { @class = "control-label col-md-1", @style = "font-family: Gordita Medium !important;font-size: 14px !important;width: 50px!important;padding-top: 9px!important;" })
+                    @Html.TextBoxFor(x => Model.FechaHasta, "{0:yyyy-MM-dd}", new { @class = "form-control col-md-1", @type = "date", @placeholder = "Fecha hasta", @style = "margin-right: 5px;width: 140px!important;font-family: Gordita Medium !important;font-size: 14px !important;" })
+                    @Html.TextBox("SearchString", ViewBag.CurrentFilter as string, new { @class = "form-control col-md-3", @placeholder = "Buscar por Nombre", @style = "font-family: Gordita Medium !important;font-size: 14px !important;" })
+                    <button type="submit" style="margin-left:5px" class="btn btn-default">Buscar</button>
+                </span>
+            </div>
+            <div style="float:right;">
+                <table class="table table-striped table-hover " style="margin-top: -40px; margin-left: 5px; margin-right: 105px; width: max-content;">
+                    <tr class="webgrid-header">
+                        <th class="webgrid-header" style="background-color: #00B388; border-bottom: 1px solid #388573; ">Origen</th>
+                        <th class="webgrid-header" style="background-color: #00B388; border-bottom: 1px solid #388573; ">Cantidades</th>
+                        <th class="webgrid-header" style="background-color: #00B388; border-bottom: 1px solid #388573; ">Totales</th>
+                    </tr>
+                    @if (Model.CantidadPedidos > 0)
+                    {
+
+                        <tr>
+                            <td style="text-align:center"><span style='font-size:15px; padding-right:2px; color: #00B388' class='glyphicon glyphicon-map-marker' data-original-title="Pedidos" data-toggle="tooltip" data-container="body" data-placement="right"> </span></td>
+                            <td style="text-align:center">@Model.CantidadPedidos</td>
+                            <td style="text-align: right">$ @Utils.AspNetUtils.ToStringDecimal(Model.TotalPedidos, true, "es-AR", 2)</td>
+                        </tr>
+                    }
+                    @if (Model.CantidadRecibos > 0)
+                    {
+                        <tr>
+                            <td style="text-align:center"><span style='font-size: 15px; padding-right: 2px; color: #000080' class='glyphicon glyphicon-map-marker' data-original-title="Recibos" data-toggle="tooltip" data-container="body" data-placement="right"> </span></td>
+                            <td style="text-align:center">@Model.CantidadRecibos</td>
+                            <td style="text-align: right">$ @Utils.AspNetUtils.ToStringDecimal(Model.TotalRecibos, true, "es-AR", 2)</td>
+                        </tr>
+                    }
+                    @if (Model.CantidadNoCompras > 0)
+                    {
+                        <tr>
+                            <td style="text-align:center"><span style='font-size: 15px; padding-right: 2px; color: #FF0000' class='glyphicon glyphicon-map-marker' data-original-title="No Compras" data-toggle="tooltip" data-container="body" data-placement="right"> </span></td>
+                            <td style="text-align:center">@Model.CantidadNoCompras</td>
+                            <td style="text-align: right"></td>
+                        </tr>
+                    }
+                    @if (Model.CantidadPedidos > 0 || Model.CantidadNoCompras > 0)
+                    {
+                        var totalVisitado = Model.CantidadPedidos + Model.CantidadNoCompras;
+                        <tr style="border-top: solid 4px #00B388!important">
+                            <td style="font-weight: bold" data-original-title="Clientes visitados (Pedidos + No Compras)" data-toggle="tooltip" data-container="body" data-placement="right">Visitados</td>
+                            <td style="font-weight: bold; text-align: center">@(totalVisitado)</td>
+                            <td style="font-weight: bold "></td>
+                        </tr>
+                    }
+                    @if (Model.CantidadPedidos == 0 && Model.CantidadNoCompras == 0)
+                    {
+                        <tr style="border-top: solid 4px #00B388!important">
+                            <td style="font-weight: bold" data-original-title="Clientes no visitados" data-toggle="tooltip" data-container="body" data-placement="right">No Visitados</td>
+                            <td style="font-weight: bold; text-align: center">@Model.ClientesNoVisitados</td>
+                            <td style="font-weight: bold"></td>
+                        </tr>
+                    }
+                    else
+                    {
+                        <tr>
+                            <td style="font-weight: bold" data-original-title="Clientes no visitados" data-toggle="tooltip" data-container="body" data-placement="right">No Visitados</td>
+                            <td style="font-weight: bold; text-align: center">@Model.ClientesNoVisitados</td>
+                            <td style="font-weight: bold"></td>
+                        </tr>
+                    }
+                </table>
+                    </div>
+                    <div class="form-group">
+                        <span class="input-group-btn">
+                            @if (isBackdoor)
+                            {
+                                @Html.DropDownListFor(x => x.IdEmpresa,
+        ((IEnumerable<NumericValueSelectListItem>)ViewBag.Empresas).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == (Model == null ? 0 : Model.IdEmpresa) })
+        , new { @class = "form-control col-md-3 widthMobile", @style = "font-family: Gordita Medium !important;font-size: 14px !important;" })
+
+                                @*@Html.DropDownList("empresa", ((IEnumerable
+                    <NumericValueSelectListItem>
+                        )ViewBag.Empresas).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == 0 })
+                        , new { @class = "form-control col-md-3", @style = "font-family: Gordita Medium !important;font-size: 14px !important;" })*@
+                        }
+                        else
+                        {
+                        @*@Html.Label(empresaNombre, htmlAttributes: new { @class = "control-label col-md-6" })*@
+                        @Html.Label("NombreEmpresa", empresaNombre, htmlAttributes: new { @class = "control-label col-md-3", @style = "width: 350px;font-family: Gordita Medium !important;font-size: 14px !important;margin-top: 10px" })
+
+                        }
+                        @Html.Label("noborrar1", "AL", htmlAttributes: new { @class = "control-label col-md-1", @style = "font-family: Gordita Medium !important;font-size: 14px !important;width: 57px!important;padding-top: 9px!important;color:transparent" })
+                        @Html.DropDownListFor(x => x.IdZona,
+    ((IEnumerable<NumericValueSelectListItem>)ViewBag.ZonasPV).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == (Model == null ? 0 : Model.IdZona) })
+    , new { @class = "form-control", @style = "font-family: Gordita Medium !important;font-size: 14px !important;" })
+                        </span>
+</div>
+            <div class="form-group">
+                <span class="input-group-btn">
+                    @if (isBackdoor || isSupervisor)
+                    {
+                        @Html.DropDownListFor(x => x.IdVendedor,
+((IEnumerable<NumericValueSelectListItem>)ViewBag.VendedoresPV).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == (Model == null ? 0 : Model.IdVendedor) })
+, new { @class = "form-control col-md-3 widthMobile", @style = "font-family: Gordita Medium !important;font-size: 14px !important;" })
+                    }
+                    else
+                    {
+                        @Html.Label("NombreVendedor", vendedorNombre, htmlAttributes: new { @class = "control-label col-md-3", @style = "margin-top: 10px;font-family: Gordita Medium !important;font-size: 14px !important;" })
+
+                    }
+                    @*@Html.Label("noborrar2", "AL", htmlAttributes: new { @class = "control-label col-md-1", @style = "font-family: Gordita Medium !important;font-size: 14px !important;width: 57px!important;padding-top: 9px!important;color:transparent" })*@
+                    @Html.DropDownListFor(x => x.IdCliente,
+((IEnumerable<NumericValueSelectListItem>)ViewBag.Clientes).Select(x => new SelectListItem { Text = x.Value.ToString().Trim() + " - " + x.Text.Trim(), Value = x.Value.ToString(), Selected = x.Value == (Model == null ? 0 : Model.IdCliente) })
+, new { @class = "form-control", @style = "font-family: Gordita Medium !important;font-size: 14px !important;" })
+                </span>
+            </div>
+        </div>
+        <div style="float:left">
+            @Html.ActionLink("Exportar", "Export", "Pedidos", new { @class = "btn btn-default" })
+            <div class="form-group" style="padding-top:10px;margin-bottom:0" data-original-title="Muestra/Oculta Pedidos" data-toggle="tooltip" data-container="body" data-placement="right">
+                @if (Model.ShowOrders)
+                {
+                    <input type="checkbox" class="ckbx" id="chkPedidos">
+                }
+                else
+                { <input type="checkbox" class="ckbx" checked="checked" id="chkPedidos">
+                }
+                <label id="lblPedidos" for="chkPedidos">
+                    <span style='font-size:20px;cursor:pointer; padding-right:2px; color: #00B388' class='glyphicon glyphicon-map-marker'> </span>
+                </label>
+                <label>Pedidos</label>
+            </div>
+            <div class="form-group" style="margin-bottom:0" data-original-title="Muestra/Oculta Cobranzas" data-toggle="tooltip" data-container="body" data-placement="right">
+                @if (Model.ShowPayments)
+                {
+                    <input type="checkbox" class="ckbx" id="chkRecibos">
+                }
+                else
+                {
+                    <input type="checkbox" class="ckbx" checked="checked" id="chkRecibos">
+                }
+                <label id="lblRecibos" for="chkRecibos">
+                    <span style='font-size: 20px; cursor: pointer; padding-right: 2px; color: #000080' class='glyphicon glyphicon-map-marker'> </span>
+                </label>
+                <label>Cobranzas</label>
+            </div>
+            <div class="form-group" style="margin-bottom:0" data-original-title="Muestra/Oculta No compas" data-toggle="tooltip" data-container="body" data-placement="right">
+                @if (Model.ShowNotBuy)
+                {
+                    <input type="checkbox" class="ckbx" id="chkNoCompras">
+                }
+                else
+                {
+                    <input type="checkbox" class="ckbx" checked="checked" id="chkNoCompras">
+                }
+                <label id="lblNoCompras" for="chkNoCompras">
+                    <span style='font-size: 20px; cursor: pointer; padding-right: 2px; color: #FF0000' class='glyphicon glyphicon-map-marker'> </span>
+                </label>
+                <label>No Compras</label>
+            </div>
+            <div class="form-group" style="margin-bottom:0" data-original-title="Muestra/Oculta Ubicion de clientes" data-toggle="tooltip" data-container="body" data-placement="right">
+                @if (Model.ShowUbiCliente)
+                {
+                    <input type="checkbox" class="ckbx" id="chkUbiCliente">
+                }
+                else
+                {
+                    <input type="checkbox" class="ckbx" checked="checked" id="chkUbiCliente">
+                }
+                <label id="lblUbiCliente" for="chkUbiCliente">
+                    <span style='font-size: 20px; cursor: pointer; padding-right: 2px; color: #FFFF00' class='glyphicon glyphicon-map-marker'> </span>
+                </label>
+                <label>Ubicacion Cliente</label>
+            </div>
+        </div>
+    </div>
+    <div class="row" style="padding:15px 30px 15px 30px;">
+        <div id='modalDetalle'>
+            @*@if (Model.CantidadPedidos > 0)
+            {
+                @Html.Raw("<div style='font-size: 14px!important; text-align: center!important; vertical-align: middle; color: #999;'>" + Model.CantidadPedidos + " pedido(s) por un total de $ " + AspNetUtils.ToStringDecimal(Model.TotalPedidos, true, "es-AR", 2) + "</div>")
+            }
+            @if (Model.CantidadRecibos > 0)
+            {
+                @Html.Raw("<div style='font-size: 14px!important; text-align: center!important; vertical-align: middle; color: #999;'>" + Model.CantidadRecibos + " cobranza(s) por un total de $ " + AspNetUtils.ToStringDecimal(Model.TotalRecibos, true, "es-AR", 2) + "</div>")
+            }
+            @if (Model.CantidadNoCompras > 0)
+            {
+                @Html.Raw("<div style='font-size: 14px!important; text-align: center!important; vertical-align: middle; color: #999;'>" + Model.CantidadNoCompras + " no compra(s) " + "</div>")
+            }*@
+            <div style="@styleModal">
+                <div id='myModalContent' style="visibility:visible"></div>
+            </div>
+        </div>
+    </div>
+
+
+}
+
+
+<script>
+
+    $(document).ready(function () {
+        $('#IdZona').attr('data-live-search', true);
+        $('#IdZona').selectpicker({ title: 'Seleccione Zona', size: 10 });
+
+        $('#IdVendedor').attr('data-live-search', true);
+        $('#IdVendedor').selectpicker({ title: 'Seleccione Vendedor', size: 10 });
+
+        $('#IdCliente').attr('data-live-search', true);
+        $('#IdCliente').selectpicker({ title: 'Seleccione Cliente', size: 10 });
+
+        $(".bs-caret")
+            .html('<span class="fa fa-angle-down caretddl" ></span>')
+
+        $("#ShowOrders").val("True");
+        $("#chkPedidos").attr("checked", false);
+        $("#ShowPayments").val("True");
+        $("#chkRecibos").attr("checked", false);
+        $("#ShowNotBuy").val("True");
+        $("#chkNoCompras").attr("checked", false);
+        $("#ShowUbiCliente").val("True");
+        $("#chkUbiCliente").attr("checked", false);
+
+                var options = { "backdrop": "static", keyboard: true };
+                $.ajax({
+                    type: "GET",
+                    url: '@Url.Action("GetMap", "Preventa")',
+                    contentType: "application/json; charset=utf-8",
+                    datatype: "json",
+                    success: function (data) {
+                        $('#myModalContent').html(data);
+                        //$('#modalDetalle').modal(options);
+                        //$('#modalDetalle').modal('show');
+
+                    },
+                    error: function () {
+                        //alert("Dynamic content load failed.");
+                    }
+                });
+
+        $("#lblPedidos").click(function () {
+            var checkedOrders = $('#chkPedidos').is(':checked');
+            $("#ShowOrders").val(!checkedOrders ? "False" : "True");
+
+            let markers = document.getElementsByClassName("mapboxgl-marker");
+            for (let i = 0; i < markers.length; i++) {
+                if (markers[i].outerHTML.indexOf("#00B388") > 0) {
+                    markers[i].style.visibility = !checkedOrders ? "hidden" : "visible";
+                };
+            }
+        });
+        $("#lblRecibos").click(function () {
+            var checkedPayments = $('#chkRecibos').is(':checked');
+            $("#ShowPayments").val(!checkedPayments ? "False" : "True");
+
+            let markers = document.getElementsByClassName("mapboxgl-marker");
+            for (let i = 0; i < markers.length; i++) {
+                if (markers[i].outerHTML.indexOf("#000080") > 0) {
+                    markers[i].style.visibility = !checkedPayments ? "hidden" : "visible";
+                };
+            }
+        });
+        $("#lblNoCompras").click(function () {
+            var checkedNotBuy = $('#chkNoCompras').is(':checked');
+            $("#ShowNotBuy").val(!checkedNotBuy ? "False" : "True");
+
+            let markers = document.getElementsByClassName("mapboxgl-marker");
+            for (let i = 0; i < markers.length; i++) {
+                if (markers[i].outerHTML.indexOf("#FF0000") > 0) {
+                    markers[i].style.visibility = !checkedNotBuy ? "hidden" : "visible";
+                };
+            }
+        });
+
+        $("#lblUbiCliente").click(function () {
+            var checkedUbiCliente = $('#chkUbiCliente').is(':checked');
+            $("#ShowUbiCliente").val(!checkedUbiCliente ? "False" : "True");
+
+            let markers = document.getElementsByClassName("mapboxgl-marker");
+            for (let i = 0; i < markers.length; i++) {
+                if (markers[i].outerHTML.indexOf("#FFFF00") > 0) {
+                    markers[i].style.visibility = !checkedUbiCliente ? "hidden" : "visible";
+                };
+            }
+        });
+
+
+    });
+</script>

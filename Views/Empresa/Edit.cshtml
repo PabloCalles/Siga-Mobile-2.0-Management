@@ -1,0 +1,906 @@
+﻿@model Softhouse.SigaMobile.Management.Models.EmpresaModel
+@using Softhouse.SigaMobile.BusinessComponent;
+@using Softhouse.SigaMobile.Entities;
+
+@{
+    ViewBag.Title = "Actualizando Empresa";
+    ViewBag.NuevaSucursal = "";
+    ViewBag.Estados = UtilBC.GetEnumeracion(typeof(Enums.EstadoEntidad), false).ToList();
+    ViewBag.TipoValorizadoStock = UtilBC.GetEnumeracion(typeof(Enums.TipoValorizadoStock), false).ToList();
+    ViewBag.TiposCalculosPunitorios = UtilBC.GetEnumeracion(typeof(Enums.TiposCalculosPunitorios), false).ToList();
+    if (ViewBag.Depositos == null)
+    {
+        ViewBag.Depositos = new List<NumericValueSelectListItem>();
+    }
+    if (ViewBag.Listas == null)
+    {
+        ViewBag.Listas = new List<NumericValueSelectListItem>();
+    }
+}
+@*<link rel="stylesheet" href="https://cdn.rawgit.com/bantikyan/icheck-bootstrap/master/icheck-bootstrap.min.css">*@
+<link href="~/Content/icheck-bootstrap.min.css" rel="stylesheet" />
+@*<h2>Edit</h2>*@
+
+<style>
+    .tabs {
+        height: 1475px;
+        width: 100%;
+        text-align: left;
+    }
+
+    .tab-nav-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        position: relative !important;
+        z-index: 999 !important;
+        top: 3px;
+    }
+
+    .tabs ul {
+        display: block;
+        /*width: max-content;*/
+        overflow-y: hidden;
+        margin: 0px;
+        padding-inline-start: 5px;
+    }
+
+        .tabs ul li {
+            display: inline-block;
+            border: 1px solid grey;
+            border-bottom: 1px solid #388573;
+            background-color: white;
+        }
+
+            .tabs ul li.active {
+                border: 1px solid #388573;
+                border-bottom: 3px solid white;
+            }
+
+            .tabs ul li a {
+                text-decoration: none;
+                color: #00B388;
+                padding: 10px;
+                line-height: 25px;
+                position: relative;
+                font-weight: bold;
+            }
+
+    .tab-content-wrapper {
+        position: relative !important;
+        z-index: 1 !important;
+        border: 1px solid #388573;
+        padding: 20px;
+        min-height: 40px;
+    }
+
+    .vertical-center {
+        margin: 0;
+        position: absolute;
+        top: 38%;
+        right: 10%;
+        -ms-transform: translateY(-38%);
+        transform: translateY(-38%);
+    }
+
+    .vertical-centerII {
+        margin: 0;
+        position: absolute;
+        top: 80%;
+        right: 7%;
+        -ms-transform: translateY(-92%);
+        transform: translateY(-92%);
+    }
+    #listaSeleccionados li {
+        color: #333; /* Cambiar el color del texto a un gris oscuro */
+        /*border-bottom: 2px solid #00B388;*/ /* Cambiar el color de fondo a un gris claro */
+        cursor: pointer;
+        padding: 10px; /* Agregar un poco de espacio alrededor del texto */
+        margin: 5px 0; /* Agregar un poco de espacio arriba y abajo entre los elementos */
+        border-radius: 5px; /* Redondear las esquinas */
+        list-style-type: none; /* Eliminar los marcadores de lista predeterminados */
+    }
+    #listaSeleccionados ul {
+        list-style-type: none; /* Eliminar el marcador de lista predeterminado */
+        border: 1px solid #eee;
+        border-radius: 4px;
+    }
+    #listaSeleccionados ul li::before {
+        content: "•"; /* Usar un marcador de lista personalizado */
+        color: #00B388; /* Cambiar el color del marcador de lista */
+        font-size: 20px; /* Aumentar el tamaño del marcador de lista */
+        margin-right: 10px; /* Añadir margen a la derecha del marcador de lista */
+    }
+    #listaOriginal li {
+        color: #333; /* Cambiar el color del texto a un gris oscuro */
+        /*border-bottom: 2px solid #00B388;*/ /* Cambiar el color de fondo a un gris claro */
+        cursor: pointer;
+        padding: 10px; /* Agregar un poco de espacio alrededor del texto */
+        margin: 5px 0; /* Agregar un poco de espacio arriba y abajo entre los elementos */
+        border-radius: 5px; /* Redondear las esquinas */
+        list-style-type: none; /* Eliminar los marcadores de lista predeterminados */
+    }
+    #listaOriginal ul {
+        list-style-type: none; /* Eliminar el marcador de lista predeterminado */
+        border: 1px solid #eee;
+        border-radius: 4px;
+    }
+    #listaOriginal ul li::before {
+        content: "•"; /* Usar un marcador de lista personalizado */
+        color: #00B388; /* Cambiar el color del marcador de lista */
+        font-size: 20px; /* Aumentar el tamaño del marcador de lista */
+        margin-right: 10px; /* Añadir margen a la derecha del marcador de lista */
+    }
+    .tooltip-inner {
+        max-width:max-content!important;
+    }
+
+    .tooltip {
+        left: 936.98px!important;
+    }
+</style>
+@{
+    var padding = Request.Browser.IsMobileDevice ? "15px 30px 15px 5px" : "15px 30px 15px 30px";
+    var minwidth = Request.Browser.IsMobileDevice ? "610px" : "900px";
+    var isBackdoor = false;
+    var isSuperUser = false;
+    var verVtaDirecta = false;
+    var verPreventa = false;
+    if (@Session["_user"] != null)
+    {
+        var user = (Softhouse.SigaMobile.Management.Models.UsuarioModel)Session["_user"];
+        isBackdoor = user.IsBackdoor;
+        isSuperUser = user.IsSuperUser;
+
+        verVtaDirecta = Softhouse.SigaMobile.Management.Security.TienePermiso(Softhouse.SigaMobile.Management.Security.Permisos.GenerarPedidoVtaDirecta, user)
+      || Softhouse.SigaMobile.Management.Security.TienePermiso(Softhouse.SigaMobile.Management.Security.Permisos.GenerarCobranzaVtaDirecta, user)
+      || Softhouse.SigaMobile.Management.Security.TienePermiso(Softhouse.SigaMobile.Management.Security.Permisos.ConsultarClientesVtaDirecta, user);
+
+        verPreventa = Softhouse.SigaMobile.Management.Security.TienePermiso(Softhouse.SigaMobile.Management.Security.Permisos.GenerarPedido, user)
+        || Softhouse.SigaMobile.Management.Security.TienePermiso(Softhouse.SigaMobile.Management.Security.Permisos.GenerarCobranza, user)
+        || Softhouse.SigaMobile.Management.Security.TienePermiso(Softhouse.SigaMobile.Management.Security.Permisos.GenerarNoCompra, user)
+        || Softhouse.SigaMobile.Management.Security.TienePermiso(Softhouse.SigaMobile.Management.Security.Permisos.ConsultarClientes, user);
+    }
+
+}
+
+<div style="padding:@padding;min-width:@minwidth">
+    <div class="x-content">
+        <div role="tabpanel">
+            <ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
+                <li role="presentation" class="active">
+                    <a href="#tab1" id="company-tab" role="tab" data-toggle="tab" aria-expanded="true">Empresa</a>
+                </li>
+                <li role="presentation" class="">
+                    <a href="#tab2" role="tab" id="brand-tab" data-toggle="tab" aria-expanded="false">Sucursales</a>
+                </li>
+                <li role="presentation" class="">
+                    <a href="#tab3" role="tab" id="punitive-tab" data-toggle="tab" aria-expanded="false">Punitorios en Cobranzas</a>
+                </li>
+                @if (isBackdoor)
+                {
+                    <li role="presentation" class="">
+                        <a href="#tab4" role="tab" id="printer-tab" data-toggle="tab" aria-expanded="false">Opciones de Impresión</a>
+                    </li>
+                }
+                @if (isBackdoor || verVtaDirecta)
+                {
+                    <li role="presentation" class="">
+                        <a href="#tab5" role="tab" id="workingdays-tab" data-toggle="tab" aria-expanded="false">Jornadas Laborales</a>
+                    </li>
+                }
+            </ul>
+        </div>
+        <div class="tab-content">
+            <div role="tabpanel" id="tab1" class="tab-pane fade active in" aria-labelledby="company-tab">
+                @using (Html.BeginForm("Edit", "Empresa", FormMethod.Post, new { enctype = "multipart/form-data", id = "miFormulario" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(m => m.Id)
+                    @Html.HiddenFor(m => m.PassSuperUser)
+                    @Html.HiddenFor(m => m.EmailSuperUser)
+                    @Html.HiddenFor(m => m.ConnectionString)
+                    @Html.HiddenFor(m => m.CreateDate)
+                    @Html.HiddenFor(m => m.HeaderText)
+                    var visibilityMap = "";
+
+                    if (!string.IsNullOrWhiteSpace(Model.Latitud) && !string.IsNullOrWhiteSpace(Model.Longitud)
+                    && Model.Latitud != "0" && Model.Longitud != "0")
+                    {
+                        visibilityMap = "visibility:visible";
+                    }
+                    else { visibilityMap = "visibility:hidden"; }
+
+                    <div class="row">
+                        <div class="col-md-12 col-lg-12">
+                            <div class="form-horizontal">
+                                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.Nombre, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:184px!important;" : "" })
+                                    <div class="col-md-8">
+                                        @Html.EditorFor(model => model.Nombre, new { htmlAttributes = new { @class = "form-control widthMobile", @autofocus = "autofocus" } })
+                                        @Html.ValidationMessageFor(model => model.Nombre, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.Perfil, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:184px!important;" : "" })
+                                    <div class="col-md-8">
+                                        @Html.EditorFor(model => model.Perfil, new { htmlAttributes = new { @class = "form-control widthMobile" } })
+                                        @Html.ValidationMessageFor(model => model.Perfil, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                                @*<div class="form-group">
+                            @Html.LabelFor(model => model.EmailSuperUser, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:184px!important;" : "" })
+                            <div class="col-md-8">
+                                @Html.EditorFor(model => model.EmailSuperUser, new { htmlAttributes = new { @class = "form-control widthMobile" } })
+                                @Html.ValidationMessageFor(model => model.EmailSuperUser, "", new { @class = "text-danger" })
+                            </div>
+                        </div>*@
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.UrlApi, htmlAttributes: new { @class = "control-label col-md-4" })
+                                    <div class="col-md-8" data-original-title="@Html.LiteralFor(model => model.UrlApi)" data-toggle="tooltip" data-container="body" data-placement="right">
+                                        @Html.EditorFor(model => model.UrlApi, new { htmlAttributes = new { @class = "form-control widthMobile" } })
+
+                                        @*@Html.ValidationMessageFor(model => model.UrlApi, "", new { @class = "text-danger" })*@
+                                    </div>
+                                </div>
+                                @if (isBackdoor)
+                                {
+                                    @*<div class="form-group">
+                                @Html.LabelFor(model => model.PresaleDeposit, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:184px!important;" : "" })
+                                <div class="col-md-8">
+                                    @Html.EditorFor(model => model.PresaleDeposit, new { htmlAttributes = new { @class = "form-control widthMobile" } })
+                                    @Html.ValidationMessageFor(model => model.PresaleDeposit, "", new { @class = "text-danger" })
+                                </div>
+                            </div>*@
+                                    <div class="form-group">
+                                        @Html.LabelFor(model => model.PresaleDeposit, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:184px!important;" : "" })
+                                        <div class="col-md-8">
+                                            @Html.DropDownListFor(model => model.PresaleDeposit,
+((IEnumerable<NumericValueSelectListItem>)ViewBag.Depositos).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == (!string.IsNullOrEmpty(Model.PresaleDeposit) ? Convert.ToInt32(Model.PresaleDeposit) : 0) })
+, new { @class = "form-control widthMobile" })
+                                            @*@Html.ValidationMessageFor(model => model.PresaleDeposit, "", new { @class = "text-danger" })*@
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        @Html.LabelFor(model => model.IdLista, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:184px!important;" : "" })
+                                        <div class="col-md-8">
+                                            @Html.DropDownListFor(model => model.IdLista,
+((IEnumerable<NumericValueSelectListItem>)ViewBag.Listas).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == Model.IdLista })
+, new { @class = "form-control widthMobile" })
+                                            @*@Html.ValidationMessageFor(model => model.IdLista, "", new { @class = "text-danger" })*@
+                                        </div>
+                                    </div>
+                                }
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.Logo, htmlAttributes: new { @class = "control-label col-md-4" })
+                                    <div class="col-md-6">
+                                        <div style="display:flex; align-items:center; gap:8px;">
+                                            @Html.EditorFor(model => model.Logo, new { htmlAttributes = new { @class = "form-control widthMobile", style = "flex:1;" } })
+
+                                            <i class="fa fa-picture-o fa-2x" aria-hidden="true"
+                                               style="cursor: pointer; color: #00B388;" title="Seleccionar imagen"
+                                               onclick="document.getElementById('ImagenFile').click()"></i>
+                                        </div>
+                                        <input type="file" name="ImagenFile" id="ImagenFile" style="display:none" class="form-control mt-2" />
+                                    </div>
+                                    <div class="col-md-2 vertical-center">
+                                        <img id="previewLogo" src="@Model.Logo" alt="@Model.Nombre" border="0" style="max-width: 200px; height: auto; padding: 0;">
+                                    </div>
+                                    <script type="text/javascript">
+                                        document.getElementById('ImagenFile').addEventListener('change', function (e) {
+                                            var file = e.target.files[0];
+                                            if (file) {
+                                                var reader = new FileReader();
+                                                reader.onload = function (e) {
+                                                    document.getElementById('Logo').value = file.name;
+                                                    document.getElementById('previewLogo').src = e.target.result;
+                                                };
+                                                reader.readAsDataURL(file);
+                                                document.querySelector('[name="Logo"]').value = file.name;
+                                            }
+                                        });
+                                    </script>
+                                </div>
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.UrlSite, htmlAttributes: new { @class = "control-label col-md-4" })
+                                    <div class="col-md-8">
+                                        <a href="@Model.UrlSite" target="_blank">@Html.EditorFor(model => model.UrlSite, new { htmlAttributes = new { @class = "form-control widthMobile" } })</a>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.Estado, new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:184px!important;" : "" })
+                                    <div class="col-md-8">
+                                        @Html.DropDownListFor(model => model.Estado,
+((IEnumerable<NumericValueSelectListItem>)ViewBag.Estados).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == (int)Model.Estado })
+, new { @class = "form-control widthMobile" })
+                                        @Html.ValidationMessageFor(model => model.Estado, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    @Html.LabelFor(model => model.ValorizeStockWith, new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:184px!important;" : "" })
+                                    <div class="col-md-8">
+                                        @Html.DropDownListFor(model => model.ValorizeStockWith,
+((IEnumerable<NumericValueSelectListItem>)ViewBag.TipoValorizadoStock).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == (int)Model.ValorizeStockWith })
+, new { @class = "form-control widthMobile" })
+                                        @Html.ValidationMessageFor(model => model.ValorizeStockWith, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+
+                                <div class="form-group" style="margin-bottom:0px!important">
+                                    @Html.LabelFor(model => model.WithUnitOfMeasure, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "visibility:hidden;width:204px!important;" : "visibility:hidden;margin-left:15px;" })
+                                    <div class="checkbox icheck-default col-md-7">
+                                        @Html.CheckBoxFor(model => model.WithUnitOfMeasure)
+                                        @Html.LabelFor(c => c.WithUnitOfMeasure, new { @class = " widthMobile" })@*, new { @class = "col-sm-2 control-label" })*@
+                                    </div>
+                                </div>
+
+                                <div class="form-group" style="margin-bottom:0px!important">
+                                    @Html.LabelFor(model => model.WithoutApi, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "visibility:hidden;width:204px!important;" : "visibility:hidden;margin-left:15px;" })
+                                    <div class="checkbox icheck-default col-md-7">
+                                        @Html.CheckBoxFor(model => model.WithoutApi, new { @class = " widthMobile" })
+                                        @Html.LabelFor(c => c.WithoutApi)
+                                    </div>
+                                    <div class="checkbox icheck-default col-md-7" style="margin-left: 37%; padding-top: 0px !important; margin-top: 0px !important ">
+                                        @Html.CheckBoxFor(model => model.WithoutApiAPP, new { @class = " widthMobile" })
+                                        @Html.LabelFor(c => c.WithoutApiAPP)
+                                    </div>
+                                    <div class="checkbox icheck-default col-md-7" style="margin-left: 37%; padding-top: 0px !important; margin-top: 0px !important ">
+                                        @Html.CheckBoxFor(model => model.WithoutApiPanel, new { @class = " widthMobile" })
+                                        @Html.LabelFor(c => c.WithoutApiPanel)
+                                    </div>
+                                </div>
+                                <div class="form-group" style="margin-bottom:0px!important">
+                                    @Html.LabelFor(model => model.ShowNegativesBalances, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "visibility:hidden;width:204px!important;" : "visibility:hidden;margin-left:15px;" })
+                                    <div class="checkbox icheck-default col-md-7">
+                                        @Html.CheckBoxFor(model => model.ShowNegativesBalances)
+                                        @Html.LabelFor(c => c.ShowNegativesBalances, new { @class = " widthMobile" })@*, new { @class = "col-sm-2 control-label" })*@
+                                    </div>
+                                </div>
+                                @if (verPreventa || verVtaDirecta)
+                                {
+                                    <div class="form-group" style="margin-bottom:0px!important">
+                                        @Html.LabelFor(model => model.AllowMoneyAdvance, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "visibility:hidden;width:204px!important;" : "visibility:hidden;margin-left:15px;" })
+                                        <div class="checkbox icheck-default col-md-7">
+                                            @Html.CheckBoxFor(model => model.AllowMoneyAdvance)
+                                            @Html.LabelFor(c => c.AllowMoneyAdvance, new { @class = " widthMobile" })@*, new { @class = "col-sm-2 control-label" })*@
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        @Html.LabelFor(model => model.ShowClientsPerDaysOfVisit, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "visibility:hidden;width:204px!important;" : "visibility:hidden;margin-left:15px;" })
+                                        <div class="checkbox icheck-default col-md-7">
+                                            @Html.CheckBoxFor(model => model.ShowClientsPerDaysOfVisit)
+                                            @Html.LabelFor(c => c.ShowClientsPerDaysOfVisit)@*, new { @class = "col-sm-2 control-label" })*@
+                                        </div>
+                                    </div>
+                                    if (verPreventa)
+                                    {
+                                        <div class="form-group">
+                                            @Html.LabelFor(model => model.ShowAreaPerDaysOfVisit, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "visibility:hidden;width:204px!important;" : "visibility:hidden;margin-left:15px;" })
+                                            <div class="checkbox icheck-default col-md-7">
+                                                @Html.CheckBoxFor(model => model.ShowAreaPerDaysOfVisit)
+                                                @Html.LabelFor(c => c.ShowAreaPerDaysOfVisit)@*, new { @class = "col-sm-2 control-label" })*@
+                                            </div>
+                                        </div>
+
+                                    }
+                                    <div class="form-group">
+                                        @Html.LabelFor(model => model.Latitud, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:184px!important;" : "" })
+                                        <div class="col-md-8">
+                                            @Html.EditorFor(model => model.Latitud, new { htmlAttributes = new { @class = "form-control widthMobile" } })
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        @Html.LabelFor(model => model.Longitud, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:184px!important;" : "" })
+                                        <div class="col-md-5">
+                                            @Html.EditorFor(model => model.Longitud, new { htmlAttributes = new { @class = "form-control widthMobile" } })
+                                        </div>
+                                        <div class="col-md-2">
+                                            <a class="btn btn-block btn-default" id="find_btn" href="#" style="margin-left: 40px;">Geolocalizar</a>
+                                        </div>
+                                        <div class="col-md-1 vertical-centerII" style="@visibilityMap">
+                                            @Html.Raw("<a class='anchorViewMaps'  data-name='UBICACIÓN " + Model.Nombre + "' data-id='" + Model.Id + "' title='UBICACIÓN'> <span style='font-size:30px;cursor:pointer; padding-right:2px; color: #00B388' class='glyphicon glyphicon-map-marker'> </span> </a>")
+                                        </div>
+                                    </div>
+                                }
+                                <div class="form-group" style="margin-bottom:0px!important">
+                                    @Html.LabelFor(model => model.KeepLastSearch, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "visibility:hidden;width:204px!important;" : "visibility:hidden;margin-left:15px;" })
+                                    <div class="checkbox icheck-default col-md-7">
+                                        @Html.CheckBoxFor(model => model.KeepLastSearch)
+                                        @Html.LabelFor(c => c.KeepLastSearch, new { @class = " widthMobile" })@*, new { @class = "col-sm-2 control-label" })*@
+                                    </div>
+                                </div>
+                                <div class="form-group" style="margin-bottom:0px!important">
+                                    @Html.LabelFor(model => model.PriceXWeight, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "visibility:hidden;width:204px!important;" : "visibility:hidden;margin-left:15px;" })
+                                    <div class="checkbox icheck-default col-md-7">
+                                        @Html.CheckBoxFor(model => model.PriceXWeight)
+                                        @Html.LabelFor(c => c.PriceXWeight, new { @class = " widthMobile" })@*, new { @class = "col-sm-2 control-label" })*@
+                                    </div>
+                                </div>
+                                @if (verPreventa)
+                                {
+                                    <div class="form-group" style="margin-bottom:0px!important">
+                                        @Html.LabelFor(model => model.AllowsModifyWeightToWeighable, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "visibility:hidden;width:204px!important;" : "visibility:hidden;margin-left:15px;" })
+                                        <div class="checkbox icheck-default col-md-7">
+                                            @Html.CheckBoxFor(model => model.AllowsModifyWeightToWeighable)
+                                            @Html.LabelFor(c => c.AllowsModifyWeightToWeighable, new { @class = " widthMobile" })@*, new { @class = "col-sm-2 control-label" })*@
+                                        </div>
+                                    </div>
+
+                                }
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row modal-footer" style="border-top: 1px solid #00B388;">
+                        @{
+                            var width = !Request.Browser.IsMobileDevice ? "40%" : "60%";
+                        }
+                        <div style="float: right;width:@width">
+                            <div class="input-group">
+                                <div class="col-md-4">
+                                    <button class="btn btn-default" id="submit" type="submit">Guardar</button>
+                                </div>
+                                <div class="col-md-4">
+                                    @Html.ActionLink("Cancelar", "Index", "Empresa", new { @class = "btn  btn-block btn-default" })
+                                </div>
+                                @if (isBackdoor)
+                                {
+                                    <div class="col-md-4">
+                                        <a class="btn btn-block btn-default" href="@Url.Action("ExportUsuarios", "Empresa")">Usuarios</a>
+                                    </div>
+                                    @*<button class="btn btn-block btn-default" id="find_btn">Find Me</button>*@
+                                }
+                            </div>
+                        </div>
+                        <div style="float:left">
+                            <span id="progress" class="text-center" style="display: none;">
+                                <img src="/images/wait.gif" alt="Espere por favor" />
+                                Espere por favor..
+                            </span>
+                        </div>
+                    </div>
+                }
+            </div>
+            @if (isBackdoor)
+            {
+                @*<div role="tabpanel" id="tab4" class="tab-pane fade" aria-labelledby="printer-tab">
+                    <div id="divPrinter" class="hide">
+                        @{
+                            var idEmpresa = Session["idEmpresa"] != null ? Session["idEmpresa"].ToString() : "0";
+                            Html.RenderAction("Index", "PrinterMobile", new { IdEmpresa = idEmpresa, sortOrder = "", currentFilter = "", searchString = "" });
+                        }
+                    </div>
+                </div>*@
+                <div role="tabpanel" id="tab4" class="tab-pane fade" aria-labelledby="printer-tab">
+                    <div class="row" style="margin-top: 15px;">
+                        <!-- Grilla de impresoras móviles -->
+                        <div class="col-md-5" id="divPrinter"></div>
+
+                        <!-- Formulario de edición / creación -->
+                        <div class="col-md-3" id="printerFormContainer" style="margin-top: 25px; border-left: 1px solid #00B388;"></div>
+                    </div>
+
+                    <script>
+                        $(document).ready(function () {
+                          const indexUrl = '@Url.Action("Index", "PrinterMobile")';
+
+                          $.get(indexUrl, {
+                            IdEmpresa: '@Session["idEmpresa"]',
+                            sortOrder: '',
+                            currentFilter: '',
+                            searchString: ''
+                          }, function (data) {
+                            $('#divPrinter').html(data);
+                          });
+                        });
+                    </script>
+               </div>
+            }
+            @if (verVtaDirecta || isBackdoor)
+            {
+                <div role="tabpanel" id="tab5" class="tab-pane fade" aria-labelledby="workingdays-tab">
+                    <div id="divWorkingDays" class="hide">
+                        @{Html.RenderPartial("~/Views/Empresa/JornadasLaborales.cshtml", (List<Softhouse.SigaMobile.Management.Models.JornadaLaboralModel>)Session["JornadasLaborales"]); }
+                    </div>
+                </div>
+            }
+            <div role="tabpanel" id="tab2" class="tab-pane fade" aria-labelledby="brand-tab">
+                @{
+                    var sucpadding = Request.Browser.IsMobileDevice ? "15px 30px 15px 5px" : "15px 30px 15px 30px";
+                    var sucstyle = Request.Browser.IsMobileDevice ? "" : "float:right; width:72%;";
+                }
+                <div class="row" style="padding:@sucpadding">
+                    <div style="@sucstyle">
+                        <div class="form-group">
+                            @Html.TextBox("codigoInterno", ViewBag.CodigoInterno as string, new { @class = "form-control col-md-4", @placeholder = "Codigo", @style = "width:100px;" })
+                            @Html.TextBox("nombreSucursal", ViewBag.NuevaSucursal as string, new { @class = "form-control col-md-4", @placeholder = "Nombre sucursal" })
+                            @Html.Raw("<a class='btn block btn-default anchorNuevaSucursal' title='Nueva Sucursal'>Nuevo</a>")
+                            @*<button class="btn btn-default" id="btnNewBranch" value="NuevaSucursal" type="button">Nuevo</button>*@
+                        </div>
+                    </div>
+                </div>
+                <div id="tabsuc">
+                    @{Html.RenderPartial("~/Views/Empresa/Sucursales.cshtml", (List<Softhouse.SigaMobile.Management.Models.SucursalModel>)Session["Sucursales"]); }
+                </div>
+            </div>
+            <div role="tabpanel" id="tab3" class="tab-pane fade active in" aria-labelledby="punitive-tab">
+                @*@if (verPreventa || verVtaDirecta || isBackdoor)
+            {*@
+                <div id="divPunitorios" class="hide">
+                    @{Html.RenderPartial("~/Views/Empresa/Punitorios.cshtml", (Softhouse.SigaMobile.Management.Models.PunitoriosEmpresaRequest)Session["PunitoriosEmpresa"]); }
+                </div>
+                @*<div class="row">
+                <div class="col-md-12 col-lg-12">
+                    <div class="form-horizontal">
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.TipoCalculoPunitorios, new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:184px!important;" : "" })
+                            <div class="col-md-8">
+                                @Html.DropDownListFor(model => model.TipoCalculoPunitorios,
+            ((IEnumerable<NumericValueSelectListItem>)ViewBag.TiposCalculosPunitorios).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == Model.TipoCalculoPunitorios })
+            , new { @class = "form-control widthMobile" })
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.DiasDesdeVencimiento, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:184px!important;" : "" })
+                            <div class="col-md-4" style="width: 36.5% !important; ">
+                                @Html.EditorFor(model => model.DiasDesdeVencimiento, new { htmlAttributes = new { @class = "form-control widthMobile" } })
+                            </div>
+                            <label class="col-md-1" style="padding-top: 7px; margin-bottom: 0; text-align: left!important; "> dìas</label>
+                        </div>
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.PorcentajePunitorios, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:184px!important;" : "" })
+                            <div class="col-md-8">
+                                @Html.EditorFor(model => model.PorcentajePunitorios, new { htmlAttributes = new { @class = "form-control widthMobile" } })
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.ObservacionPunitorios, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:184px!important;" : "" })
+                            <div class="col-md-8">
+                                @Html.EditorFor(model => model.ObservacionPunitorios, new { htmlAttributes = new { @class = "form-control widthMobile" } })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>*@
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@{
+
+    var styleModal = Request.Browser.IsMobileDevice ? "width: 99%" : "width: max-content;";
+}
+<div id='modalDetalle' class='modal'>
+    <div class="modal-dialog">
+        <div class="modal-content" style="@styleModal">
+            <div id='myModalContent'></div>
+        </div>
+    </div>
+</div>
+<div id="messages" class="hide" role="alert" style=" width: max-content; white-space: nowrap; float: right; bottom: 200px; position: relative; border: 1px solid #3c763d38;">
+    <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+    <div id="messages_content" style="padding:10px"></div>
+</div>
+
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+<script>
+
+
+    $(document).ready(function () {
+        if ($('#HeaderText').val() != "") {
+            var elementosAMover = $('#HeaderText').val().split('|');
+            //alert(elementosAMover);
+            $('#listaOriginal ul li').each(function () {
+                var textoElemento = $(this).text().trim();
+                //alert("textoElemento " + textoElemento);
+
+                // Verificar si el elemento debe ser movido
+                if (elementosAMover.includes(textoElemento)) {
+                    // Agregar el elemento a la lista de seleccionados
+                    //alert("textoElemento encontado" + textoElemento);
+                    $('#listaSeleccionados ul').append('<li class="control-label" style="text-align: left !important;">' + textoElemento + '</li>');
+
+                    // Remover el elemento de la lista original
+                    $(this).remove();
+                }
+            });
+
+        }
+        if ($('#PrinterMobile').is(':checked')) {
+            $('#PrinterMobileName').prop('disabled', false);
+            $('#PrinterQuantityCopies').prop('disabled', false);
+            $('#FooterText').prop('disabled', false);
+     } else {
+            $('#PrinterMobileName').prop('disabled', true);
+            $('#PrinterQuantityCopies').prop('disabled', true);
+            $('#FooterText').prop('disabled', true);
+
+            $("#listaOriginal  ul li").css({
+                "pointer-events": "none",
+                "cursor": "default",
+                "color": "#aaa"
+            });
+            $("#listaSeleccionados  ul li").css({
+                "pointer-events": "none",
+                "cursor": "default",
+                "color": "#aaa"
+            });
+          }
+
+        $('#WithoutApi').change(function () {
+            if ($(this).is(':checked')) {
+                $("#WithoutApiAPP").removeAttr("disabled");
+                $("#WithoutApiPanel").removeAttr("disabled");
+            } else {
+                $('#WithoutApiAPP').prop('checked', false);
+                $('#WithoutApiPanel').prop('checked', false);
+           $("#WithoutApiAPP").attr("disabled", true);
+                $("#WithoutApiPanel").attr("disabled", true);
+            }
+        });
+        $('#PrinterMobile').change(function () {
+            var isChecked = $(this).is(':checked');
+            $('#PrinterMobileName').prop('disabled', !isChecked);
+            $('#PrinterQuantityCopies').prop('disabled', !isChecked);
+            if (isChecked) {
+                $("#listaOriginal  ul li").css({
+                    "pointer-events": "auto",
+                    "cursor": "pointer",
+                    "color": "#333"
+                });
+                $("#listaSeleccionados  ul li").css({
+                    "pointer-events": "auto",
+                    "cursor": "pointer",
+                    "color": "#333"
+                });
+            } else {
+                $("#listaOriginal  ul li").css({
+                    "pointer-events": "none",
+                    "cursor": "default",
+                    "color": "#aaa"
+                });
+                $("#listaSeleccionados  ul li").css({
+                    "pointer-events": "none",
+                    "cursor": "default",
+                    "color": "#aaa"
+                });
+            }
+            $('#FooterText').prop('disabled', !isChecked);
+    });
+
+                $("[type='checkbox']").change(function () {
+                    //alert($(this).prop('id'));
+                    if ($(this).prop('id').startsWith("chkIsAwarded")) {
+                        $.ajax({
+                            async: false,
+                            url: '@Url.Action("HabilitaSucursal", "Empresa")',
+                            data: { id: $(this).prop('id'), habilita: $(this).prop('checked') },
+                            type: 'POST'
+                        });
+                    }
+                });
+          $(".anchorViewMaps").click(function ()
+            {
+                var $buttonClicked = $(this);
+                  var id = $buttonClicked.attr('data-id');
+                  var lat = $('#Latitud').val();
+                  var lon = $('#Longitud').val();
+
+                var sheetname = $buttonClicked.attr('data-name');
+                var options = { "backdrop": "static", keyboard: true };
+                $.ajax({
+                    type: "GET",
+                    url: '@Url.Action("GetMap", "Empresa")',
+                    contentType: "application/json; charset=utf-8",
+                    data: { "id": id, "lat": lat, "lon": lon },
+                    datatype: "json",
+                    success: function (data) {
+                        $('#myModalContent').html(data);
+                        $('#modalDetalle').modal(options);
+                        $('#myModalLabel').html(sheetname);
+                        $('#modalDetalle').modal('show');
+
+                    },
+                    error: function () {
+                        //alert("Dynamic content load failed.");
+                    }
+                });
+
+            });
+           $(".anchorDeleteSucursal").click(function ()
+            {
+                var $buttonClicked = $(this);
+                 var id = $buttonClicked.attr('data-id');
+                var options = { "backdrop": "static", keyboard: true };
+                $.ajax({
+                    type: "GET",
+                    url: '@Url.Action("DeleteSucursal", "Empresa")',
+                    contentType: "application/json; charset=utf-8",
+                    data: { "id": id },
+                    datatype: "json",
+                    success: function (objOperations) {
+                        $("#tabsuc").html(objOperations);
+
+                    },
+                    error: function () {
+                        //alert("Dynamic content load failed.");
+                    }
+                });
+
+            });
+                $('.anchorNuevaSucursal').click(function (e) {
+                    var nomsuc = $('#nombreSucursal').val();
+                    var codsuc = $('#codigoInterno').val();
+                    $('#nombreSucursal').val('');
+                    $('#codigoInterno').val('');
+                    var options = { "backdrop": "static", keyboard: true };
+          $.ajax({
+                    url: '@Url.Action("NuevaSucursal", "Empresa")',
+                    data: { nombreSucursal: nomsuc, codigoInterno: codsuc },
+                    type: 'POST',
+                    success: function (objOperations) {
+                        $("#tabsuc").html(objOperations);
+                    }
+                });
+             });
+                $("#find_btn").click(function () {
+                    navigator.geolocation.getCurrentPosition(getPosition, positionError, { timeout: 10000, enableHighAccuracy: true });
+                });
+
+        $("#punitive-tab").click(function () {
+            $("#divPunitorios").removeClass('hide');
+        });
+        $("#printer-tab").click(function () {
+            $("#divPrinter").removeClass('hide');
+        });
+        $("#workingdays-tab").click(function () {
+            $("#divWorkingDays").removeClass('hide');
+        });
+
+                @*$("#punitive-tab").click(function () {
+                        $.ajax({
+                            url: '@Url.Action("SetPunitoriosView", "Empresa")',
+                type: "get",
+                success: function (result) {
+                    $("#tab3").html(result);
+                }
+            })
+            });*@
+        $('#listaOriginal li').click(function () {
+            var item = $(this).text();
+            //alert("item = " + item);
+            $(this).remove(); // Elimina el elemento de la lista original
+            $('#listaSeleccionados ul').append('<li class="control-label" style="text-align: left !important;">' + item + '</li>');
+            //alert("Antes de agregar HeaderText = " + $('#HeaderText').val());
+
+            if ($('#HeaderText').val() != "") { $('#HeaderText').val($('#HeaderText').val() + '|'); }
+            $('#HeaderText').val($('#HeaderText').val() + item); // Actualiza el textarea
+
+            $('#HeaderText').val($('#HeaderText').val().replace('||', '')); // Actualiza el textarea
+            if ($('#HeaderText').val().endsWith('|')) {
+                // Reemplazar el último carácter con una cadena vacía
+                // Actualizar el contenido del textarea
+                $('#HeaderText').val($('#HeaderText').val().slice(0, -1));
+            }
+            // Reemplazar el primer carácter si es '|'
+            if ($('#HeaderText').val().startsWith('|')) {
+                $('#HeaderText').val($('#HeaderText').val().slice(1)); // Eliminar el primer carácter
+            }
+
+            //alert("Despues de agregar HeaderText = " + $('#HeaderText').val());
+        });
+
+        // Función para manejar la deselección de elementos
+        $('#listaSeleccionados ul').on('click', 'li', function () {
+            var item = $(this).text();
+            //alert("item = " + item);
+            $(this).remove(); // Elimina el elemento de la lista de seleccionados
+            $('#listaOriginal ul').append('<li class="control-label" style="text-align: left !important;">' + item + '</li>');// Agrega el elemento de vuelta a la lista original
+            //alert("Antes de quitar HeaderText = " + $('#HeaderText').val());
+            $('#HeaderText').val($('#HeaderText').val().replace('|' + item, '')); // Actualiza el textarea
+            $('#HeaderText').val($('#HeaderText').val().replace(item, '')); // Actualiza el textarea
+            $('#HeaderText').val($('#HeaderText').val().replace('||', '')); // Actualiza el textarea
+            if ($('#HeaderText').val().endsWith('|')) {
+                // Reemplazar el último carácter con una cadena vacía
+                // Actualizar el contenido del textarea
+                $('#HeaderText').val($('#HeaderText').val().slice(0, -1));
+            }
+            // Reemplazar el primer carácter si es '|'
+            if ($('#HeaderText').val().startsWith('|')) {
+                $('#HeaderText').val($('#HeaderText').val().slice(1)); // Eliminar el primer carácter
+            }
+           //alert("Despues de quitar HeaderText = " + $('#HeaderText').val());
+        });
+      /*
+            $('#PrinterMobileName').prop('disabled', false);
+            $('#PrinterQuantityCopies').prop('disabled', false);
+            $('#FooterText').prop('disabled', false);
+      */
+
+    $('#btnAplicarPrintCfg').click(function (e) {
+            url = '@Url.Action("SetPrinter", "Empresa")';
+            var printerMobile = $('#PrinterMobile').is(':checked');
+            var printerMobileName = $('#PrinterMobileName').val();
+            var printerQuantityCopies = $('#PrinterQuantityCopies').val();
+            var footerText = $('#FooterText').val();
+            var headerText = $('#HeaderText').val();
+            $.ajax({
+            type: "post",
+            url: url,
+                data: {
+                    printerMobile: printerMobile, printerMobileName: printerMobileName,
+                    printerQuantityCopies: printerQuantityCopies, footerText: footerText,
+                    headerText: headerText
+                },
+            datatype: "json",
+            traditional: true,
+            success: function (response) {
+                $('#messages').removeClass('hide').addClass('alert alert-success alert-dismissible animated fadeInLeft').slideDown().show();
+                $('#messages_content').html('<h4>Opciones de Impresión Guardadas Satisfactoriamente</h4>');
+                $('#modal').modal('show');
+                e.preventDefault();
+            },
+            failure: function (response) {
+                $('#messages').removeClass('hide').addClass('alert alert-danger alert-dismissible').slideDown().show();
+                $('#messages_content').html('<h4>' + response.responseText + '</h4>');
+                $('#modal').modal('show');
+                e.preventDefault();
+            },
+            error: function (response) {
+                $('#messages').removeClass('hide').addClass('alert alert-danger alert-dismissible').slideDown().show();
+                $('#messages_content').html('<h4>' + response.responseText + '</h4>');
+                $('#modal').modal('show');
+                e.preventDefault();
+            }
+        });
+       });
+
+                $('#btnAplicarPuni').click(function (e) {
+                url = '@Url.Action("SetPunitorios", "Empresa")';
+                var tipo = $('#TipoCalculoPunitorios').val();
+                var dias = $('#DiasDesdeVencimiento').val();
+                var punitorio = $('#PorcentajePunitorios').val();
+                var obs = $('#ObservacionPunitorios').val();
+                 $.ajax({
+                    type: "post",
+                    url: url,
+                     data: { tipo: tipo, dias: dias, punitorio: punitorio, obs: obs },
+                    datatype: "json",
+                    traditional: true,
+                    success: function (response) {
+                        $('#messages').removeClass('hide').addClass('alert alert-success alert-dismissible animated fadeInLeft').slideDown().show();
+                        $('#messages_content').html('<h4>Punitorios Guardados Satisfactoriamente</h4>');
+                        $('#modal').modal('show');
+                        e.preventDefault();
+                    },
+                    failure: function (response) {
+                        $('#messages').removeClass('hide').addClass('alert alert-danger alert-dismissible').slideDown().show();
+                        $('#messages_content').html('<h4>' + response.responseText + '</h4>');
+                        $('#modal').modal('show');
+                        e.preventDefault();
+                    },
+                    error: function (response) {
+                        $('#messages').removeClass('hide').addClass('alert alert-danger alert-dismissible').slideDown().show();
+                        $('#messages_content').html('<h4>' + response.responseText + '</h4>');
+                        $('#modal').modal('show');
+                        e.preventDefault();
+                    }
+                });
+            });
+              function getPosition(position) {
+                    var cordenadas = position.coords;
+                    $('#Latitud').val(cordenadas.latitude);
+                    $('#Longitud').val(cordenadas.longitude);
+                    $('.vertical-centerII').css('visibility', 'visible');//.show();
+                }
+                function positionError(position) {
+                    alert("Error: " + position.code);
+                }
+        });
+
+</script>
+}

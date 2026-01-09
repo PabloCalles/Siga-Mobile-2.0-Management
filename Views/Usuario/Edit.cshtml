@@ -1,0 +1,567 @@
+﻿@model Softhouse.SigaMobile.Management.Models.UsuarioModel
+@using Softhouse.SigaMobile.BusinessComponent;
+@using Softhouse.SigaMobile.Entities;
+
+@{
+    ViewBag.Title = "Actualizando Usuario";
+    ViewBag.NuevoPermiso = "";
+    ViewBag.Estados = UtilBC.GetEnumeracion(typeof(Enums.EstadoUsuario), false).ToList();
+    ViewBag.Empresas = (IEnumerable<NumericValueSelectListItem>)UtilBC.GetEmpresasCombo();
+    ViewBag.Sucursales = (IEnumerable<NumericValueSelectListItem>)UtilBC.GetSucursalesCombo(Model.IdEmpresa, ((int)Enums.EstadoEntidad.Aceptado).ToString());
+
+}
+<link href="~/Content/icheck-bootstrap.min.css" rel="stylesheet" />
+<style>
+    .btn-default:active,
+    .btn-default.active,
+    .open > .dropdown-toggle.btn-default {
+        background-color: white !important;
+        border-color: #388573;
+    }
+
+    .form-group .bootstrap-select {
+        background-color: white !important;
+    }
+
+    .dropdown .bootstrap-select {
+        background-color: white !important;
+    }
+
+    .btn-default {
+        border: 1px solid #ccc;
+    }
+
+    .bootstrap-select > .dropdown-toggle {
+        background-color: white !important;
+        color: #555555 !important;
+    }
+
+    .bootstrap-select .dropdown-toggle:focus {
+        border: 1px solid #00B388 !important;
+        outline: 0px !important;
+        outline-offset: 0px !important;
+    }
+
+    .bootstrap-select .dropdown-toggle:active {
+        border: 1px solid #00B388 !important;
+        outline: 0px !important;
+        outline-offset: 0px !important;
+    }
+
+    .caretddl {
+        color: #080808 !important;
+        font-weight: bold;
+        font-size: 16px;
+        vertical-align: middle;
+        margin-right: -6px;
+    }
+
+    .ckbx {
+        display: none;
+    }
+
+        .ckbx + label {
+            height: 20px;
+            width: 20px;
+            padding: 0px;
+            display: inline-block;
+            position: relative;
+        }
+
+            .ckbx + label::after {
+                content: '';
+                position: absolute;
+                left: 0;
+                top: 0;
+                right: 0;
+                bottom: 0;
+                background: white;
+                opacity: 0;
+            }
+
+        .ckbx:checked + label::after {
+            opacity: 0.7;
+        }
+
+    div.dropdown.bootstrap-select.form-control.bs3 {
+        max-width: 350px;
+        margin-right: 57px;
+    }
+</style>
+
+@{
+    var padding = Request.Browser.IsMobileDevice ? "15px 30px 15px 5px" : "15px 30px 15px 30px";
+    var minwidth = Request.Browser.IsMobileDevice ? "610px" : "900px";
+
+    var isBackdoor = false;
+    var isSuperUser = false;
+    var empresaNombre = "";
+    var verVtaDirecta = false;
+    var verPreventa = false;
+    var resend = false;
+    if (@Session["_user"] != null)
+    {
+        var user = (Softhouse.SigaMobile.Management.Models.UsuarioModel)Session["_user"];
+        isBackdoor = user.IsBackdoor;
+        isSuperUser = user.IsSuperUser;
+        empresaNombre = user.NombreEmpresa;
+        verVtaDirecta = Softhouse.SigaMobile.Management.Security.TienePermiso(Softhouse.SigaMobile.Management.Security.Permisos.VentaDirecta, user);
+        verPreventa = Softhouse.SigaMobile.Management.Security.TienePermiso(Softhouse.SigaMobile.Management.Security.Permisos.Preventa, user);
+        resend = Softhouse.SigaMobile.Management.Security.TienePermiso(Softhouse.SigaMobile.Management.Security.Permisos.PermitirReenviarEntrega, user);
+
+    }
+
+}
+
+<div style="padding:@padding;min-width:@minwidth">
+    <div class="x-content">
+        <div class role="tabpanel">
+            <ul id="myTab" class="nav nav-tabs bar_tabs" role="tablist">
+                <li role="presentation" class="active">
+                    <a href="#tab1" id="user-tab" role="tab" data-toggle="tab" aria-expanded="true">Usuario</a>
+                </li>
+                <li role="presentation" class="">
+                    <a href="#tab2" role="tab" id="permit-tab" data-toggle="tab" aria-expanded="false">Permisos</a>
+                </li>
+            </ul>
+        </div>
+        <div class="tab-content">
+            <div role="tabpanel" id="tab1" class="tab-pane fade active in" aria-labelledby="user-tab">
+                @using (Html.BeginForm())
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(m => m.IdEmpresa)
+                    @Html.HiddenFor(m => m.Id)
+                    @Html.HiddenFor(m => m.Perfil)
+                    if (!isBackdoor)
+                    {@Html.HiddenFor(m => m.Password)}
+                if (!isBackdoor && !isSuperUser)
+                { @Html.HiddenFor(m => m.NroVendedor)}
+
+
+            @*@Html.HiddenFor(m => m.IdLista)
+                @Html.HiddenFor(m => m.IdZona)*@
+
+            <div class="row">
+                <div class="col-md-12 col-lg-12">
+                    <div class="form-horizontal">
+                        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.IdEmpresa, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:110px!important;" : "" })
+                            <div class="col-md-8">
+                                @if (isBackdoor)
+                                {
+                                    @Html.DropDownListFor(model => model.IdEmpresa,
+                                    ((IEnumerable<NumericValueSelectListItem>)ViewBag.Empresas).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == (Model == null ? 0 : Model.IdEmpresa) })
+                                    , new { @class = "form-control", @autofocus = "autofocus", @style = "font-family: Gordita Medium !important;font-size: 14px !important;" })
+                                    @Html.ValidationMessageFor(model => model.IdEmpresa, "", new { @class = "text-danger" })
+                                }
+                                else
+                                {
+                                    @Html.Label("NombreEmpresa", empresaNombre, htmlAttributes: new { @class = "control-label col-md-6" })
+                                }
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.IdSucursal, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:110px!important;" : "" })
+                            <div class="col-md-8">
+                                @Html.DropDownListFor(model => model.IdSucursal,
+                                ((IEnumerable<NumericValueSelectListItem>)ViewBag.Sucursales).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == (@Model == null ? 0 : @Model.IdSucursal) })
+                            , new { @class = "form-control widthMobile" })
+                                @*@Html.ValidationMessageFor(model => model.IdSucursal, "", new { @class = "text-danger" })*@
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.Nombre, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:110px!important;" : "" })
+                            <div class="col-md-8">
+                                @Html.EditorFor(model => model.Nombre, new { htmlAttributes = new { @class = "form-control widthMobile" } })
+                                @Html.ValidationMessageFor(model => model.Nombre, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.Email, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:110px!important;" : "" })
+                            <div class="col-md-8">
+                                @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @class = "form-control widthMobile" } })
+                                @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        @if (isBackdoor)
+                        {
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Password, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:110px!important;" : "" })
+                                <div class="col-md-8" style="width:315px;">
+                                    <div class="input-group">
+                                        @Html.EditorFor(model => model.Password, new { htmlAttributes = new { @class = "form-control", @style = Request.Browser.IsMobileDevice ? "width:235px!important;" : "width:307px;", autocomplete = "off" } })
+                                        <span class="input-group-btn">
+                                            <button id="verPassword" class="btn btn-default" type="button">
+                                                <i class="glyphicon glyphicon-eye-open"></i>
+                                            </button>
+                                        </span>
+                                        @Html.ValidationMessageFor(model => model.Password, "", new { @class = "text-danger", autocomplete = "off" })
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        @if ((isBackdoor || isSuperUser) && (verPreventa || verVtaDirecta))
+                        {
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.NroVendedor, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:110px!important;" : "" })
+                                <div class="col-md-6">
+                                    @Html.DropDownListFor(model => model.NroVendedor,
+       ((IEnumerable<NumericValueSelectListItem>)ViewBag.Vendedores).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == (!string.IsNullOrEmpty(Model.NroVendedor) ? Convert.ToInt32(Model.NroVendedor) : 0) })
+       , new { @class = "form-control widthMobile", @style = "font-family: Gordita Medium !important;font-size: 14px !important;" })
+                                    @Html.ValidationMessageFor(model => model.NroVendedor, "", new { @class = "text-danger" })
+                                </div>
+                                @if (verVtaDirecta)
+                                {
+                                    <div class="col-md-2">
+                                        <button class="btn btn-default" id="btnResend" title='Reenviar Entrega del vendedor' type="button">Reenviar Entrega</button>
+
+                                        @*@Html.Raw("<a class='btn block btn-default resend_btn' title='Reenviar Entrega del vendedor'>Reenviar Entrega</a>")*@
+                                    </div>
+                                }
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.IdLista, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:184px!important;" : "" })
+                                <div class="col-md-8">
+                                    @Html.DropDownListFor(model => model.IdLista,
+        ((IEnumerable<NumericValueSelectListItem>)ViewBag.Listas).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == Model.IdLista })
+        , new { @class = "form-control widthMobile" })
+                                    @Html.ValidationMessageFor(model => model.IdLista, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.IdZona, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:184px!important;" : "" })
+                                <div class="col-md-8">
+                                    @Html.DropDownListFor(model => model.IdZona,
+        ((IEnumerable<NumericValueSelectListItem>)ViewBag.Zonas).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == Model.IdZona })
+        , new { @class = "form-control widthMobile", @style = "font-family: Gordita Medium !important;font-size: 14px !important;" })
+                                    @Html.ValidationMessageFor(model => model.IdZona, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        }
+                        else if (isBackdoor || isSuperUser)
+                        {
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.IdLista, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:184px!important;" : "" })
+                                <div class="col-md-8">
+                                    @Html.DropDownListFor(model => model.IdLista,
+        ((IEnumerable<NumericValueSelectListItem>)ViewBag.Listas).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == Model.IdLista })
+        , new { @class = "form-control widthMobile" })
+                                    @Html.ValidationMessageFor(model => model.IdLista, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.NroVendedor, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:110px!important;" : "" })
+                                <div class="col-md-6">
+                                    @{
+                                        var style = Request.Browser.IsMobileDevice ? "width:110px!important;" : "";
+                                        var nombre = ((IEnumerable<NumericValueSelectListItem>)ViewBag.Vendedores)
+                                            .FirstOrDefault(x => x.Value == (!string.IsNullOrEmpty(Model.NroVendedor) ? Convert.ToInt32(Model.NroVendedor) : 0)).Text;
+                                        <label class="control-label" style="@style">@nombre</label>
+
+                                    }
+                                </div>
+                                @if (verVtaDirecta && resend)
+                                {
+                                    <div class="col-md-2">
+                                        <button class="btn btn-default" id="btnResend" title='Reenviar Entrega del vendedor' type="button">Reenviar Entrega</button>
+
+                                        @*@Html.Raw("<a class='btn block btn-default resend_btn' title='Reenviar Entrega del vendedor'>Reenviar Entrega</a>")*@
+                                    </div>
+                                }
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.IdLista, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:184px!important;" : "" })
+                                <div class="col-md-8">
+                                    @{
+                                        var styleLista = Request.Browser.IsMobileDevice ? "width:110px!important;" : "";
+                                        var nombreLista = ((IEnumerable<NumericValueSelectListItem>)ViewBag.Listas)
+                                            .FirstOrDefault(x => x.Value == Model.IdLista).Text;
+                                        <label class="control-label" style="@styleLista">@nombreLista</label>
+
+                                    }
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.IdZona, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:184px!important;" : "" })
+                                <div class="col-md-8">
+                                    @{
+                                        var styleZona = Request.Browser.IsMobileDevice ? "width:110px!important;" : "";
+                                        var nombreZona = ((IEnumerable<NumericValueSelectListItem>)ViewBag.Zonas)
+                                            .FirstOrDefault(x => x.Value == Model.IdZona).Text;
+                                        <label class="control-label" style="@styleZona">@nombreZona</label>
+
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        @*
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.Password, htmlAttributes: new { @class = "control-label col-md-4" })
+                                <div class="col-md-10" style="width:315px;">
+                                    <div class="input-group">
+                                        @Html.EditorFor(model => model.Password, new { htmlAttributes = new { @class = "form-control" } })
+                                        <span class="input-group-btn">
+                                            <button id="verPassword" class="btn btn-default" type="button">
+                                                <i class="glyphicon glyphicon-eye-open"></i>
+                                            </button>
+                                        </span>
+                                        @Html.ValidationMessageFor(model => model.Password, "", new { @class = "text-danger" })
+                                    </div>
+                                </div>
+                            </div>
+                        *@
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.Estado, new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "width:110px!important;" : "" })
+                            <div class="col-md-8">
+                                @Html.DropDownListFor(model => model.Estado,
+                ((IEnumerable<NumericValueSelectListItem>)ViewBag.Estados).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == (int)Model.Estado })
+                , new { @class = "form-control widthMobile" })
+                                @Html.ValidationMessageFor(model => model.Estado, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        @if (isSuperUser || isBackdoor)
+                        {
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.IsSuperUser, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "visibility:hidden;width:125px!important;" : "visibility:hidden;margin-left:15px;" })
+                                <div class="checkbox icheck-default col-md-7">
+                                    @Html.CheckBoxFor(model => model.IsSuperUser)
+                                    @Html.LabelFor(c => c.IsSuperUser, new { @class = "control-label", @style = "font-weight: bold;" })
+                                </div>
+                            </div>
+                        }
+                        @if ((isBackdoor || isSuperUser) && verVtaDirecta)
+                        {
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.ExtendedWorkDay, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "visibility:hidden;width:125px!important;" : "visibility:hidden;margin-left:15px;" })
+                                <div class="checkbox icheck-default col-md-7">
+                                    @Html.CheckBoxFor(model => model.ExtendedWorkDay)
+                                    @Html.LabelFor(c => c.ExtendedWorkDay)
+                                </div>
+                            </div>
+                        }
+                        <!--<div class="form-group">
+                        @Html.LabelFor(model => model.IsFirstAccess, htmlAttributes: new { @class = "control-label col-md-4", @style = Request.Browser.IsMobileDevice ? "visibility:hidden;width:125px!important;" : "visibility:hidden;margin-left:15px;" })
+                        <div class="checkbox icheck-default col-md-7">
+                            @Html.CheckBoxFor(model => model.IsFirstAccess)
+                          @Html.LabelFor(c => c.IsFirstAccess)-->
+                        @*, new { @class = "col-sm-2 control-label" })*@
+                        <!--</div>
+                        </div>-->
+
+                    </div>
+                </div>
+            </div>
+            <div class="row modal-footer" style="border-top: 1px solid #ddd;">
+                @{
+                    var width = !Request.Browser.IsMobileDevice ? "40%" : "60%";
+                }
+                <div style="float: right;width:@width">
+                    <div class="input-group">
+                        <div class="col-md-6">
+                            <button class="btn btn-default" id="submit" type="submit">Guardar</button>
+                        </div>
+                        <div class="col-md-6">
+                            @Html.ActionLink("Cancelar", "Index", "Usuario", new { @class = "btn  btn-block btn-default" })
+                        </div>
+                    </div>
+                </div>
+                <div style="float:left">
+                    <span id="progress" class="text-center" style="display: none;">
+                        <img src="/images/wait.gif" alt="Espere por favor" />
+                        Espere por favor..
+                    </span>
+                </div>
+            </div>
+        }
+            </div>
+            @if (isBackdoor || isSuperUser)
+            {
+                <div role="tabpanel" id="tab2" class="tab-pane fade" aria-labelledby="permit-tab">
+                    @{Html.RenderPartial("~/Views/Usuario/Permisos.cshtml", (List<Softhouse.SigaMobile.Management.Models.PermisoxUsuarioModel>)Session["PermisosUsuario" + Model.Id]); }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div id="messages" class="hide" role="alert" style=" width: max-content; white-space: nowrap; float: right; bottom: 200px; position: relative; border: 1px solid #3c763d38;">
+    <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+    <div id="messages_content" style="padding:10px"></div>
+    <div id="messages_content1" style="padding-left:10px"></div>
+    <div id="messages_content2" style="padding-left:10px"></div>
+    <div id="messages_content3" style="padding-left:10px"></div>
+    <div id="messages_content4" style="padding-left:10px;padding-top:5px"></div>
+</div>
+
+
+
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script>
+
+        $(document).ready(function () {
+            $('#NroVendedor').attr('data-live-search', true);
+            $('#NroVendedor').selectpicker({ title: 'Seleccione Vendedor', size: 10 });
+            $('#IdZona').attr('data-live-search', true);
+            $('#IdZona').selectpicker({ title: 'Seleccione Zona', size: 10 });
+            $('#IdEmpresa').attr('data-live-search', true);
+            $('#IdEmpresa').selectpicker({ title: 'Seleccione Empresa', size: 10 });
+
+            $("[type='checkbox']").change(function () {
+                var getchkid = $(this).attr('id');
+                var isChecked = $('#' + getchkid).is(':checked');
+                if ($('#' + getchkid).is(':checked') == true) {
+                    $('#' + getchkid).prev().addClass('glyphicon-ok-circle');
+                    $('#' + getchkid).prev().removeClass('glyphicon-unchecked');
+                }
+                else {
+                    $('#' + getchkid).prev().removeClass('glyphicon-ok-circle');
+                    $('#' + getchkid).prev().addClass('glyphicon-unchecked');
+                }
+            });
+            var url = '@Url.Action("SetSucursal", "Usuario")';
+            var branchs = $('#IdSucursal');
+            $('#IdEmpresa').change(function() {
+              $.getJSON(url, { idEmpresa: $(this).val() }, function(response) {
+                  // clear and add default (null) option
+                  branchs.empty();//.append($('<option></option>').val('').text('Seleccione Sucursal'));
+                $.each(response, function(index, item) {
+                  branchs.append($('<option></option>').val(item.Value).text(item.Text));
+                });
+              });
+                 url = '@Url.Action("GetAllCombos", "Usuario")';
+                var sellers = $('#NroVendedor');
+                var lists = $('#IdLista');
+                var zones = $('#IdZona');
+                $.getJSON(url, { idEmpresa: $(this).val() }, function (response) {
+                    sellers.empty();
+                    $.each(response[0], function (index, item) {
+                        sellers.append($('<option></option>').val(item.Value).text(item.Text));
+                    });
+                    zones.empty();
+                    $.each(response[1], function (index, item) {
+                        zones.append($('<option></option>').val(item.Value).text(item.Text));
+                    });
+                    lists.empty();
+                    $.each(response[2], function (index, item) {
+                        lists.append($('<option></option>').val(item.Value).text(item.Text));
+                    });
+                });
+           });
+            url = '@Url.Action("SetPermisos", "Usuario")';
+            $('#btnAplicar').click(function (e) {
+                var chkListId = null;
+                chkListId = [];
+
+                $('input:checkbox:checked').each(function () {
+                    if ($(this).attr('id') != "IsFirstAccess") {
+                        chkListId.push($(this).attr('id').replace("chkIsAwarded",""));
+                    }
+                });
+                $.ajax({
+                    type: "post",
+                    url: url,
+                    data: { chks: chkListId },
+                    datatype: "json",
+                    traditional: true,
+                    success: function (response) {
+                        $('#messages').removeClass('hide').addClass('alert alert-success alert-dismissible animated fadeInLeft').slideDown().show();
+                        $('#messages_content').html('<h4>Permisos Guardados Satisfactoriamente</h4>');
+                        $('#modal').modal('show');
+                        e.preventDefault();
+                    },
+                    failure: function (response) {
+                        $('#messages').removeClass('hide').addClass('alert alert-danger alert-dismissible').slideDown().show();
+                        $('#messages_content').html('<h4>' + response.responseText + '</h4>');
+                        $('#modal').modal('show');
+                        e.preventDefault();
+                    },
+                    error: function (response) {
+                        $('#messages').removeClass('hide').addClass('alert alert-danger alert-dismissible').slideDown().show();
+                        $('#messages_content').html('<h4>' + response.responseText + '</h4>');
+                        $('#modal').modal('show');
+                        e.preventDefault();
+                    }
+                });
+            });
+           //$("[type='checkbox']").change(function () {
+            //    if ($(this).prop('checked')) {
+            //        $(this).prev().addClass('glyphicon-ok-circle');
+            //        $(this).prev().removeClass('glyphicon-unchecked');
+            //    }
+            //    else {
+            //        $(this).prev().removeClass('glyphicon-ok-circle');
+            //        $(this).prev().addClass('glyphicon-unchecked');
+            //    }
+            //});
+            //$(".tab-nav-wrapper li.active").click();
+            //$($(".tab-nav-wrapper li.active a").attr("href")).show();
+
+            //$(".tab-nav-wrapper li").click(function (e) {
+            //    e.preventDefault();
+            //    e.stopPropagation();
+
+            //    $(".tab-nav-wrapper li").removeClass("active");
+            //    $(this).addClass("active");
+
+            //    var target = $(this).find("a").attr("href");
+            //    $(".tab-content-wrapper").find(".tab-content").hide();
+            //    $(".tab-content-wrapper").find(target).show();
+            //})
+
+            $('#verPassword').on('mousedown', function () {
+                $('#Password').attr("type", "text");
+            });
+
+            $('#verPassword').on('mouseup mouseleave', function () {
+                $('#Password').attr("type", "password");
+            });
+
+            //
+            $('#btnResend').click(function (e) {
+                    var urlAct = '@Url.Action("ResendDelivery", "Usuario")';
+                var vendedores = $('#NroVendedor');
+                $.ajax({
+                    type: "post",
+                    url: urlAct,
+                    data: { codven: vendedores.val() },
+                    datatype: "json",
+                    traditional: true,
+                    success: function (response) {
+                        $('#messages').removeClass('hide').addClass('alert alert-success alert-dismissible animated fadeInLeft').slideDown().show();
+                        $('#messages_content').html('<h4>Entrega reenviada Satisfactoriamente</h4>');
+                        $('#messages_content1').html('<h5>Indique al vendedor que abra la APP</h5>');
+                        $('#messages_content2').html('<h5>y luego verifique en Stock --> Consulta de Stock</h5>');
+                        $('#messages_content3').html('<h5>la actualización de la entrega.</h5>');
+                        $('#messages_content4').html('<h5>De lo contrario presione el botón "Actualizar"</h5>');
+                        $('#modal').modal('show');
+                        e.preventDefault();
+                    },
+                    failure: function (response) {
+                        $('#messages').removeClass('hide').addClass('alert alert-danger alert-dismissible').slideDown().show();
+                        $('#messages_content').html('<h4>' + response.responseText + '</h4>');
+                        $('#modal').modal('show');
+                        e.preventDefault();
+                    },
+                    error: function (response) {
+                        $('#messages').removeClass('hide').addClass('alert alert-danger alert-dismissible').slideDown().show();
+                        $('#messages_content').html('<h4>' + response.responseText + '</h4>');
+                        $('#modal').modal('show');
+                        e.preventDefault();
+                    }
+                });
+
+             });
+
+        });
+
+    </script>
+}

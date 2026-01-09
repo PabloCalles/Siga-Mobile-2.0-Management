@@ -1,0 +1,284 @@
+﻿@model List<Softhouse.SigaMobile.Management.Models.DetalleIndicadorModel>
+@using Utils;
+@using Softhouse.SigaMobile.Entities;
+@using Newtonsoft.Json;
+@using Softhouse.SigaMobile.Management.Models;
+
+<style>
+    .saturate {
+        filter: saturate(3);
+    }
+
+    .shadow {
+        filter: drop-shadow(5px 5px 10px #9ADACE);
+    }
+    .grayscale {
+        filter: grayscale(100%);
+    }
+
+    .contrast {
+        filter: contrast(160%);
+    }
+
+    .brightness {
+        filter: brightness(0.25);
+    }
+
+    .blur {
+        filter: blur(3px);
+    }
+
+    .invert {
+        filter: invert(100%);
+    }
+
+    .sepia {
+        filter: sepia(100%);
+    }
+
+    .huerotate {
+        filter: hue-rotate(180deg);
+    }
+
+    .rss.opacity {
+        filter: opacity(50%);
+    }
+</style>
+@{
+    ViewBag.Cantidad = Model[0].Cantidad;
+    ViewBag.Total = Model[0].Total;
+
+    if (Session["title"] != null)
+    {
+        ViewBag.Title = (string)Session["title"];
+    }
+    else
+    {
+        ViewBag.Title = "";
+
+    }
+    if (Session["codsuc"] != null)
+    {
+        ViewBag.IdSucursal = (int)Session["codsuc"];
+    }
+    else
+    {
+        ViewBag.IdSucursal = 0;
+
+    }
+    if (Session["codtar"] != null)
+    {
+        ViewBag.IdTarjeta = (int)Session["codtar"];
+    }
+    else
+    {
+        ViewBag.IdTarjeta = 0;
+
+    }
+    if (Session["codusu"] != null)
+    {
+        ViewBag.IdUsuario = (int)Session["codusu"];
+    }
+    else
+    {
+        ViewBag.IdUsuario = 0;
+
+    }
+    if (Session["sucur"] != null)
+    {
+        ViewBag.Sucursales = (IEnumerable<NumericValueSelectListItem>)Session["sucur"];
+    }
+    else
+    {
+        ViewBag.Sucursales = new List<NumericValueSelectListItem>();
+
+    }
+    if (Session["Depos"] != null)
+    {
+        ViewBag.Depositos = (IEnumerable<NumericValueSelectListItem>)Session["Depos"];
+    }
+    else
+    {
+        ViewBag.Depositos = new List<NumericValueSelectListItem>();
+
+    }
+    if (Session["sucurDestino"] != null)
+    {
+        ViewBag.SucursalesDestino = (IEnumerable<NumericValueSelectListItem>)Session["sucurDestino"];
+    }
+    else
+    {
+        ViewBag.SucursalesDestino = new List<NumericValueSelectListItem>();
+
+    }
+    if (Session["DeposDestino"] != null)
+    {
+        ViewBag.DepositosDestino = (IEnumerable<NumericValueSelectListItem>)Session["DeposDestino"];
+    }
+    else
+    {
+        ViewBag.DepositosDestino = new List<NumericValueSelectListItem>();
+
+    }
+}
+<div>
+    <div class="modal-header">
+        @*<button type="button"  class="btn btn-success"><i class="fa fa-file-excel"></i></button>*@
+        <div style="float:right;display:flex;">
+            @if (Model[0].Tipo == "CUPTAR")
+            {
+                @Html.DropDownList("IdSucursal_" + Model[0].Tipo,
+                                    ((IEnumerable<NumericValueSelectListItem>
+                       )ViewBag.Sucursales).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == ViewBag.IdSucursal })
+                       , new { @class = "form-control", @autofocus = "autofocus", @style = "background-color: #fff; border-color: #00b388; border-radius: 10px; opacity: 0.90; font-family: Gordita Medium !important;font-size: 13px !important;margin: -5px 10px 0px 0px;" })
+                @Html.TextBox("SearchString", ViewBag.CurrentFilter as string, new { @class = "form-control", @style = "background-color: #fff; border-color: #00b388; border-radius: 10px; opacity: 0.90; font-family: Gordita Medium !important;font-size: 13px !important;margin: -5px 10px 0px 0px;", @placeholder = "Buscar" })
+                <button type="button" id="btnsearchTar" class="btn btn-default" data-title="@ViewBag.Title" data-codtar="@ViewBag.IdTarjeta" data-count="@Model[0].Cantidad" data-total="@Model[0].Total" style="margin: -5px 20px 0px 0px;">Buscar</button>
+            }
+            <a id="exporttable" href="#" style="padding-right:5px" data-original-title="Exportar a Excel" data-toggle="tooltip" data-container="body" data-placement="bottom"><img width="16" height="21" style="margin-bottom:5px" class="img-color" src="/Images/file-excel-solid.png"></a>
+            <button type="button" class="close" style="font-size: 26px!important;" data-original-title="Cerrar" data-toggle="tooltip" data-container="body" data-placement="bottom" data-dismiss="modal" aria-hidden="true">×</button>
+        </div>
+        <span class="modal-title" id="myModalLabel" style="font-family: Gordita Medium !important; font-size: 15px !important;"></span>
+    </div>
+    <div class="scroll_container" style=" overflow: auto;max-height:600px;">
+        <table class="table table-striped table-hover " id="htmltable" style="margin-left: 5px; margin-right: 5px; width: max-content;">
+            <tr class="webgrid-header">
+                @{
+                    var last = Model.Count - 1;
+                    var pkColumn = -1;
+                    for (int h = 0; h < Model[0].Items.Count; h++)
+                    {
+                        if (Model[0].Items[h] == "Sucursal")
+                        {
+                            pkColumn = h;
+                            if (Model[0].Tipo != "TARUSU")
+                            {
+                                continue;
+                            }
+                        }
+
+                        var columna = Model[0].Items[h];
+                        if (columna == "Brand")
+                        {
+                            columna = "Sucursal";
+                        }
+                        if (Model[0].Items[h] == "Sucursal" && Model[0].Tipo == "TARUSU")
+                        {
+                            columna = "";
+                        }
+                        var align = Model[last].Items[h];
+                        var stylewidth = columna == "Comentario" ? "400px" : "max-content";
+                        @Html.Raw("<th class=\"webgrid-header\" style=\"width: " + stylewidth + ";text-align: " + align + ";\">" + columna + "</th>");
+                    }
+                }
+            </tr>
+            @for (var i = 1; i < last; i++)
+            {
+        <tr>
+            @for (int h = 0; h < Model[i].Items.Count; h++)
+            {
+                //if (h == pkColumn)
+                //    continue;
+                if (h == pkColumn && Model[0].Tipo != "TARUSU")
+                {
+                    continue;
+                }
+                var columna = Model[i].Items[h];
+                var align = Model[last].Items[h];
+                var classname = columna == "Cumplida" ? "class=\"state-green\"" :
+                    columna == "Cumplida Parcial" ? "class=\"state-orange\"" :
+                    columna == "Pendiente" ? "class=\"state-red\"" : "";
+
+                if (h == pkColumn && Model[0].Tipo == "TARUSU")
+                {
+                    var tarea = JsonConvert.DeserializeObject<TareaxUsuarioModel>(columna);
+                    if (tarea.Photos != null && tarea.Photos.Count > 0)
+                    {
+                        @*@Html.Raw("<td  style=\"width: max-content;text-align: center;\"><a class='anchorImage' href='javascript:void(0);' data-title='" + ViewBag.Title + "' data-name='" + tarea.Descripcion + "' data-id='" + tarea.Id + "|" + tarea.IdTarea + "|" + ViewBag.IdUsuario + "' style='padding: 10px 15px 15px;'><img width='20' height='20' class='img-color' src='/Images/images-solid.svg'/></a></td>")*@
+                        @Html.Raw("<td  style=\"width: max-content;text-align: center;\"><a class='anchorImage' href='javascript:void(0);' data-title='" + ViewBag.Title + "' data-name='" + tarea.Descripcion + "' data-id='" + tarea.Id + "|" + tarea.IdTarea + "|" + ViewBag.IdUsuario + "' style='padding: 10px 15px 15px;'><img width='25' height='25' class='img-color shadow' src='/Images/Camframe1.png'/></a></td>") }
+                    else
+                    {
+                        @Html.Raw("<td  style=\"width: max-content;text-align: center;\"></td>");
+                    }
+                }
+                else
+                {
+                    @Html.Raw("<td " + classname + " style=\"width: max-content;text-align: " + align + ";\">" + columna + "</td>");
+                }
+            }
+        </tr>
+            }
+        </table>
+    </div>
+</div>
+<script src="~/Scripts/table2excel.js"></script>
+@*<script src="http://www.jqueryscript.net/demo/Export-Html-Table-To-Excel-Spreadsheet-using-jQuery-table2excel/src/jquery.table2excel.js"></script>*@
+<script>
+    $(function () {
+        var cantidad = '@Model[0].Cantidad';
+        var total = '@Model[0].Total';
+
+            $(".anchorImage").click(function ()
+            {
+                var $buttonClicked = $(this);
+                var title = $buttonClicked.attr('data-title');
+                var id = $buttonClicked.attr('data-id');
+                var sheetname = $buttonClicked.attr('data-name');
+
+                var options = { "backdrop": "static", keyboard: true };
+                $.ajax({
+                    type: "GET",
+                    url: '@Url.Action("GetDetalleImagen", "Dashboard")',
+                    contentType: "application/json; charset=utf-8",
+                    data: { "title": title, "id":id },
+                    datatype: "json",
+                    success: function (data) {
+                        if ($(".modal-content").attr("style") == "width: max-content;") {
+                            $(".modal-content").attr("style", "width: max-content;right: 40%;top:-30px");
+                        }
+                        $('#myModalContent').html(data);
+                        $('#modalDetalle').modal(options);
+                        $('#myModalImgLabel').html(sheetname + " - Imágenes cargadas");
+                        $('#modalDetalle').modal('show');
+                    },
+                    error: function () {
+                        //alert("Dynamic content load failed.");
+                    }
+                });
+
+            });
+        $("#btnsearchTar").click(function () {
+            var $buttonClicked = $(this);
+            var title = $buttonClicked.attr('data-title');
+            var filter = $('#SearchString').val();
+            var codtar = $buttonClicked.attr('data-codtar');
+            var sheetname = $("#exporttable").attr("data-id");
+            filterDetalle(title, filter, codtar, sheetname, cantidad, total);
+            //filterDetalle(title, filter, codtar, sheetname);
+
+        });
+        $("#exporttable").click(function (e) {
+            var $buttonClicked = $(this);
+            var title = '@ViewBag.Title';
+
+            var nombreHoja = $buttonClicked.attr('data-id');
+
+            @{
+                string OldString = ViewBag.Title;
+                var fileName = String.Concat(OldString.Where(c => !Char.IsWhiteSpace(c))) + DateTime.Now.ToString("yyyyMMddHHmmssfff") + ".xls";
+            }
+            //alert('@fileName');
+            var table = $("#htmltable");
+
+
+            if (table && table.length) {
+                $(table).table2excel({
+                    sheetName: nombreHoja,
+                    filename: '@fileName'
+                });
+            }
+        });
+        $('[data-toggle="tooltip"]').tooltip()
+    })
+
+</script>
+

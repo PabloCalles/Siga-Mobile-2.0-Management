@@ -1,0 +1,220 @@
+﻿@model List<Softhouse.SigaMobile.Management.Models.PermisoxUsuarioModel>
+@using PagedList.Mvc;
+<style>
+    .switch {
+        position: relative;
+        display: inline-block;
+        width: 40px;
+        height: 24px;
+    }
+
+        .switch input {
+            display: none;
+        }
+
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        -webkit-transition: .4s;
+        transition: .4s;
+    }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            -webkit-transition: .4s;
+            transition: .4s;
+        }
+
+    input:checked + .slider {
+        background-color: #00B388;
+    }
+
+    input:focus + .slider {
+        box-shadow: 0 0 1px #00B388;
+    }
+
+    input:checked + .slider:before {
+        -webkit-transform: translateX(16px);
+        -ms-transform: translateX(16px);
+        transform: translateX(16px);
+    }
+
+    /* Rounded sliders */
+    .slider.round {
+        border-radius: 24px;
+    }
+
+        .slider.round:before {
+            border-radius: 50%;
+        }
+</style>
+@{    
+    var isBackdoor = false;
+    var isSupervisor = false;
+    var verVtaDirecta = false;
+    var verPreventa = false;
+    var user = new Softhouse.SigaMobile.Management.Models.UsuarioModel();
+    var modulos = new List<Softhouse.SigaMobile.Management.Models.ModuloPermisoModel>();
+    if (@Session["_user"] != null)
+    {
+        user = (Softhouse.SigaMobile.Management.Models.UsuarioModel)Session["_user"];
+        isBackdoor = user.IsBackdoor;
+        isSupervisor = user.IsSuperUser;
+
+        verVtaDirecta = Softhouse.SigaMobile.Management.Security.TienePermiso(Softhouse.SigaMobile.Management.Security.Permisos.VentaDirecta, user);
+        verPreventa = Softhouse.SigaMobile.Management.Security.TienePermiso(Softhouse.SigaMobile.Management.Security.Permisos.Preventa, user);
+
+        modulos = (List<Softhouse.SigaMobile.Management.Models.ModuloPermisoModel>)Session["Modulos"];
+    }
+
+}
+<table class="table table-striped reduceTable">
+    <tr class="webgrid-header" style="background-color: #00B388;">
+        <th class="webgrid-header" style=" width: 75%!important;">Nombre</th>
+        <th class="webgrid-header">Otorgado</th>
+    </tr>
+    @foreach (var modulo in modulos)
+    {
+        var checkAllBoxId = "chkAllModIsAwarded_" + modulo.Id;
+        var id = "collapseModAll_" + modulo.Id;
+
+        <tr>
+            <td colspan="2" style="font-size: 24px !important; border-bottom: 1px solid #00B388; margin-bottom: 5px !important; margin-top: 5px !important; vertical-align: middle; ">
+                @*<div class="form-horizontal">*@
+                    <div class="form-group">
+                        <div class="col-md-9">@Html.DisplayFor(modelItem => modulo.NombreModulo)</div>
+                        <div class="icheck-default col-md-1" style="margin-left: 23px !important">
+                            @Html.CheckBox(checkAllBoxId, false, new { @class= "checkAllMod" })
+                            <label for="@checkAllBoxId"> </label>
+                        </div>
+                        <div class="col-md-1">@Html.Raw("<a class='anchorCollapseMod' data-id='" + @id + "' data-toggle='collapse' data-target='#" + @id + "' aria-expanded='false' aria-controls='" + @id + "' style='padding: 10px 15px 15px;color: #00b388;cursor:pointer;'><i class='fa fa-chevron-down'></i></a>")</div>
+                    </div>
+                @*</div>*@
+            </td>
+        </tr>
+        <tr class="collapse" id="@id">
+            <td colspan="2">
+                @foreach (var permiso in Model)
+                    {
+                        if (modulo.Permisos.ToList().Exists(m => m.Id == permiso.IdPermiso))
+                        {
+                            if (!isBackdoor)
+                            {
+                                if (!verPreventa && permiso.IdPermiso >= 37 && permiso.IdPermiso <= 48)
+                                {
+                                    continue;
+                                }
+                                if (!verVtaDirecta && ((permiso.IdPermiso >= 48 && permiso.IdPermiso <= 55) || permiso.IdPermiso==60))
+                                {
+                                    continue;
+                                }
+                                if (permiso.IdPermiso == 59 && !verVtaDirecta && !verPreventa)
+                                {
+                                    continue;
+                                }
+
+
+                                if(!Softhouse.SigaMobile.Management.Security.TienePermiso(permiso.IdPermiso, user))
+                                { continue; }
+
+                            }
+
+                            var checkBoxId = "chkIsAwarded" + permiso.IdPermiso;
+                            var checkBoxChequed = permiso.IsAwarded ? "checked" : "";
+                            var checkBoxValue = permiso.IsAwarded ? "true" : "false";
+                            var dataparent = modulo.Id;
+                            @Html.HiddenFor(model => permiso.Id)
+                            @Html.HiddenFor(model => permiso.IdPermiso)
+                            @Html.HiddenFor(model => permiso.IdUsuario)//
+
+                        <div class="form-group">
+                            <div class="col-md-9">@Html.DisplayFor(modelItem => permiso.NombrePermiso)</div>
+                            <div class="icheck-default col-md-2" style="margin-left:24px!important
+                                ;margin-bottom:0px;margin-top:0px;">
+                                @Html.Raw("<input " + checkBoxChequed + " data-parent='" + dataparent + "' id='" + checkBoxId + 
+                               "' name='" + checkBoxId + "' type='checkbox' value='" + checkBoxValue + "'>")
+                            @*@Html.CheckBox(checkBoxId, permiso.IsAwarded, htmlAttributes: new { @data - parent = "mod_" + modulo.Id })*@
+                            @*@Html.CheckBoxFor(model => permiso.IsAwarded)*@
+@Html.LabelFor(model => permiso.IsAwarded, new { @for = checkBoxId })@*, new { @class = "col-sm-2 control-label" })*@
+                            </div>
+                        </div>
+                    }
+                }
+            </td>
+        </tr>
+    }
+</table>
+    <div class="row modal-footer" style="border-top: 1px solid #ddd;">
+        <div style="float:right; width:40%;">
+            <div class="input-group">
+                <div class="col-md-6">
+                    <button class="btn btn-default" id="btnAplicar" type="button">Aplicar</button>
+                </div>
+            </div>
+        </div>
+        <div style="float:left">
+            <span id="progress" class="text-center" style="display: none;">
+                <img src="/images/wait.gif" alt="Espere por favor" />
+                Espere por favor..
+            </span>
+        </div>
+    </div>
+
+    <script>
+    $(document).ready(function () {
+        $('.checkAllMod').on('click', function () {
+            var checkAllClicked = $(this);
+            var objId = checkAllClicked.attr('id');
+            var checkAllBoxId = objId.replace("chkAllModIsAwarded_", "");
+            var checked = checkAllClicked.prop('checked');
+
+            $("input[type='checkbox']").each(function () {
+                var chklicked = $(this);
+                var chkId = chklicked.attr('id');
+
+                if (chklicked != 'undefined') {
+                    var modId = chklicked.attr('data-parent')
+                    if (checkAllBoxId == modId) {
+                        chklicked.prop('checked', checked);
+                    }
+                }
+             });
+        });
+
+        //$('.checkbox').on('click', function () {
+        //    if ($('.checkbox:checked').length == $('.checkbox').length) {
+        //        $('#select_all').prop('checked', true);
+        //    } else {
+        //        $('#select_all').prop('checked', false);
+        //    }
+        //});
+        $(".anchorCollapseMod").click(function () {
+        var $buttonClicked = $(this);
+        var objId = $buttonClicked.attr('data-id');
+        var collapse = $buttonClicked.attr('data-title');
+        if (collapse == '') {
+            $buttonClicked.attr('data-title', 'collapse');
+            $('#' + objId).removeClass('collapse');
+            $buttonClicked.html("<i class='fa fa-chevron-up'></i>");
+
+        }
+        else {
+            $buttonClicked.attr('data-title', '');
+            $('#' + objId).addClass('collapse');
+            $buttonClicked.html("<i class='fa fa-chevron-down'></i>");
+        }
+    });
+    });
+
+    </script>

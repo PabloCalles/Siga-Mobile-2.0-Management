@@ -1,0 +1,149 @@
+﻿@model Softhouse.SigaMobile.Management.Models.UsuarioModel
+@using Softhouse.SigaMobile.Entities;
+
+@{
+    ViewBag.Title = "Inicio de sesión";
+}
+<link href="~/Content/icheck-bootstrap.min.css" rel="stylesheet" />
+
+@*<h2>Create</h2>*@
+
+@using (Html.BeginForm("Index", "Logeo", FormMethod.Post, new { usuario = Model }))
+{
+    @Html.AntiForgeryToken()
+<div class="form-horizontal" style="display: inline-block;margin-top: 10px">
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    @*<div class="form-group" style="margin-right: 0; margin-left: 0;margin-top:0;">
+            <div class="col-lg-12" style="width: 350px;margin-left: 20px;">
+                @Html.DropDownListFor(model => model.IdEmpresa,
+                ((IEnumerable<NumericValueSelectListItem>)ViewBag.Empresas).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == (Model == null ? 0 : Model.IdEmpresa) })
+                , new { @class = "form-control", @onchange = @"document.location.href = '/Logeo/SetSucursal?idEmpresa=' + this.options[this.selectedIndex].value;" })
+                @Html.ValidationMessageFor(model => model.IdEmpresa, "", new { @class = "text-danger" })
+            </div>
+        </div>*@
+    @if (Model == null || Model.IdEmpresa == 0)
+    {
+        <div class="row modal-footer" style="border-bottom: 1px solid #ddd;">
+            <div style="text-align:center;vertical-align:middle;">
+                <img width="350" height="74" src="~/Images/Imagotipo.svg" />
+                <p style="font-family: Gordita Medium; font-size: 18px; color: #2D301F;">Ingresar datos de acceso</p>
+            </div>
+            @*<div class="col-md-5">
+                    <h4 class="appPath">@ViewBag.Title</h4>
+                </div>*@
+        </div>
+        <div class="form-group" style="margin-right: 0; margin-left: 0;margin-top:10px;">
+            <div class="col-lg-12" style="width: 350px;margin-left: 20px;">
+                @*@Html.EditorFor(model => model.Perfil, new { htmlAttributes = new { @class = "form-control", @placeholder = "Perfil de la Empresa", @autofocus = "autofocus" } })*@
+                @Html.EditorFor(model => model.Perfil, new { htmlAttributes = new { @class = "form-control", @autofocus = "autofocus", @placeholder = "Perfil de la Empresa", @onchange = @"document.location.href = '/Logeo/SetSucursalPorPerfil?perfil=' + this.value;" } })
+                @Html.ValidationMessageFor(model => model.Perfil, "", new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="form-group error" style="margin-right: 0; margin-left: 0;margin-top:0;">
+            @if (@ViewBag.NotValidPerfil != null)
+            {
+                <div class="form-group">
+                    <div class="col-md-4"></div>
+                    <div class="col-md-8">
+                        <label class="control-label text-danger"> @ViewBag.NotValidPerfil</label>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="form-group" style="margin-right: 0; margin-left: 0;margin-top:0;">
+            <div class="col-lg-12" style="width: 350px;margin-left: 20px;">
+                @Html.DropDownListFor(model => model.IdSucursal,
+              ((IEnumerable<NumericValueSelectListItem>)ViewBag.Sucursales).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == (Model == null ? 0 : Model.IdSucursal) })
+              , new { @class = "form-control" })
+                @*@Html.ValidationMessageFor(model => model.IdSucursal, "", new { @class = "text-danger" })*@
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row modal-footer" style="border-bottom: 1px solid #ddd;">
+            <div style="text-align:center;vertical-align:middle;">
+                <img width="350" height="74" src="~/Images/Imagotipo.svg" />
+                <p style="font-family: Gordita Medium; font-size: 18px; color: #2D301F;">Ingresar datos de usuario</p>
+            </div>
+        </div>
+        <div class="form-group" style="margin-right: 0; margin-left: 0;margin-top:10px;">
+            <div class="col-lg-12" style="width: 350px;margin-left: 20px;">
+                @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @class = "form-control", @placeholder = "Email" } })
+                @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="form-group" style="margin-right: 0; margin-left: 0;margin-top:0;">
+            <div class="col-lg-12" style="width: 312px;margin-left: 20px;">
+                <div class="input-group">
+                    @Html.PasswordFor(x => x.Password, new { @class = "form-control", @placeholder = "Contraseña" })
+                    <span class="input-group-btn">
+                        <button id="verPassword" class="btn btn-default" type="button">
+                            <i class="glyphicon glyphicon-eye-open"></i>
+                        </button>
+                    </span>
+                </div>
+                @Html.ValidationMessageFor(model => model.Password, "", new { @class = "text-danger" })
+            </div>
+        </div>
+        <div class="form-group error">
+            @if (@ViewBag.NotValidUser != null)
+            {
+                <div class="form-group">
+                    <div class="col-md-4"></div>
+                    <div class="col-md-8">
+                        <label class="control-label text-danger"> @ViewBag.NotValidUser</label>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+    <div class="row modal-footer" style="border-top: 1px solid #ddd;">
+        @*<div style="float:left; width:75%;">*@
+        <div style="text-align:center">
+            @if (Model == null || Model.IdEmpresa == 0)
+            {
+                <button class="btn btn-default" style="width: 50%;" id="btnIngresar">Ingresar</button>
+            }
+            else
+            {
+                <button class="btn btn-default" style="width: 50%;" id="submit" type="submit">Iniciar sesión</button>
+            }
+        </div>
+        @*</div>*@
+        <div style="float:left">
+            <span id="progress" class="text-center" style="display: none;">
+                <img src="/images/wait.gif" alt="Espere por favor" />
+                Espere por favor..
+            </span>
+        </div>
+    </div>
+}
+
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+<script>
+        $('#verPassword').on('mousedown', function () {
+            $('#Password').attr("type", "text");
+        });
+
+        $('#verPassword').on('mouseup mouseleave', function () {
+            $('#Password').attr("type", "password");
+        });
+        $('#btnIngresar').click(function (e) {
+                $.ajax({
+                    async: false,
+                    url: '@Url.Action("SetSucursalPorPerfil", "Logeo")',
+                    data: { perfil: $('#Perfil').val() },
+                    type: 'POST',
+                    success: function (objOperations) {
+                        $("#frmLogin").html(objOperations);
+                    }
+                });
+
+        });
+</script>
+}

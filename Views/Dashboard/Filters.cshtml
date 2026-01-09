@@ -1,0 +1,136 @@
+﻿@model Softhouse.SigaMobile.Management.Models.TableroModel
+@using Softhouse.SigaMobile.Entities;
+@{
+    if (Session["sucur"] != null)
+    {
+        ViewBag.Sucursales = (IEnumerable<NumericValueSelectListItem>)Session["sucur"];
+    }
+    else
+    {
+        ViewBag.Sucursales = new List<NumericValueSelectListItem>();
+
+    }
+    if (Session["Depos"] != null)
+    {
+        ViewBag.Depositos = (IEnumerable<NumericValueSelectListItem>)Session["Depos"];
+    }
+    else
+    {
+        ViewBag.Depositos = new List<NumericValueSelectListItem>();
+
+    }
+    if (Session["sucurDestino"] != null)
+    {
+        ViewBag.SucursalesDestino = (IEnumerable<NumericValueSelectListItem>)Session["sucurDestino"];
+    }
+    else
+    {
+        ViewBag.SucursalesDestino = new List<NumericValueSelectListItem>();
+
+    }
+    if (Session["DeposDestino"] != null)
+    {
+        ViewBag.DepositosDestino = (IEnumerable<NumericValueSelectListItem>)Session["DeposDestino"];
+    }
+    else
+    {
+        ViewBag.DepositosDestino = new List<NumericValueSelectListItem>();
+
+    }
+}
+@using (Html.BeginForm("Index", "Dashboard", FormMethod.Get, new { tablero = Model }))
+{
+    <div class="panel-group" id="accordion" style="background-color: #343335; color:white;">
+        <div class="panel panel-default" style="background-color: #343335; color: white">
+            <div class="panel-heading" style="background-color: #343335; color: white; font-family: Gordita Medium !important; font-size: 15px !important;">
+                <h2 class="panel-title"></h2>
+                <h4 class="panel-title" data-toggle="collapse" data-target="#collapseOne" style="margin-left:25px">Origen</h4>
+            </div>
+            <div id="collapseOne" class="panel-collapse collapse" style="background-color: #343335; font-family: Gordita Medium !important; font-size: 15px !important; ">
+                <div class="panel-body">
+                    <div class="input-group">
+                        <div class="form-group scrollbar" style="margin-left: 25px; margin-bottom: 10px; margin-top: 10px; overflow: auto; max-height: 75px;">
+                            @foreach (var item in ((IEnumerable<NumericValueSelectListItem>)ViewBag.Sucursales).Where(x => x.Value > 0))
+                            {
+                                <label class="container-checkbox">
+                                    @item.Text
+                                    <input type="checkbox"
+                                           name="Sucursales"
+                                           value="@item.Value"
+                                           @if (Model.Sucursales != null && Model.Sucursales.Contains(item.Value)) { <text> checked </text> } />
+                                    <span class="checkmark"></span>
+                                </label>
+                            }
+                        </div>
+
+                        @*<a class="anchorclear" style="float: right; color: #00b388!important; font-weight:bold; font-size: 22px!important " data-id="Sucursales" data-original-title="Limpiar la seleccion de sucursales" data-toggle="tooltip" data-container="body" data-placement="bottom"><i class="fa fa-times-circle"></i></a>
+                        @Html.ListBoxFor(m => m.Sucursales, ((IEnumerable<NumericValueSelectListItem>
+        )ViewBag.Sucursales).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == Model.IdSucursal })
+        , new { @class = "form-control", @autofocus = "autofocus", @style = "background-color: #fff; border-color: #00b388; border-radius: 10px; opacity: 0.90; font-family: Gordita Medium !important;font-size: 13px !important;" })*@
+                        @*@Html.DropDownListFor(model => model.IdSucursal,
+                     ((IEnumerable<NumericValueSelectListItem>
+        )ViewBag.Sucursales).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == Model.IdSucursal })
+        , new { @class = "form-control", @autofocus = "autofocus", @style = "background-color: #fff; border-color: #00b388; border-radius: 10px; opacity: 0.90; font-family: Gordita Medium !important;font-size: 13px !important;" })*@
+
+                        @Html.DropDownListFor(model => model.IdDeposito,
+                     ((IEnumerable<NumericValueSelectListItem>)ViewBag.Depositos).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == Model.IdDeposito })
+                     , new { @class = "form-control", @style = "background-color: #fff; border-color: #00b388; border-radius: 10px; opacity: 0.90; font-family: Gordita Medium !important;font-size: 13px !important;" })
+                    </div>
+                    </div>
+                    </div>
+        </div>
+        <div class="panel panel-default" style="background-color: #343335; color: white">
+            <div class="panel-heading" style="background-color: #343335; color: white; font-family: Gordita Medium !important; font-size: 15px !important;">
+                <h2 class="panel-title"></h2>
+                <h4 class="panel-title" data-toggle="collapse" data-target="#collapseTwo" style="margin-left:25px">Destino</h4>
+            </div>
+            <div id="collapseTwo" class="panel-collapse collapse" style="background-color: #343335; font-family: Gordita Medium !important; font-size: 15px !important;">
+                <div class="panel-body">
+                    <div class="input-group">
+                        <div class="form-group scrollbar" style="margin-left: 25px; margin-bottom: 10px; margin-top: 10px; overflow: auto; max-height: 75px;">
+                            @foreach (var item in ((IEnumerable<NumericValueSelectListItem>)ViewBag.SucursalesDestino).Where(x => x.Value > 0))
+                            {
+                                <label class="container-checkbox">
+                                    @item.Text
+                                    <input type="checkbox"
+                                           name="SucursalesDestino"
+                                           value="@item.Value"
+                                           @if (Model.SucursalesDestino != null && Model.SucursalesDestino.Contains(item.Value)) { <text> checked </text> } />
+                                    <span class="checkmark"></span>
+                                </label>
+                            }
+                        </div>
+
+                        @*<a class="anchorclear" style="float: right; color: #00b388!important; font-weight:bold; font-size: 22px!important " data-id="SucursalesDestino" data-original-title="Limpiar la seleccion de sucursales" data-toggle="tooltip" data-container="body" data-placement="bottom"><i class="fa fa-times-circle"></i></a>
+                        @Html.ListBoxFor(m => m.SucursalesDestino, ((IEnumerable<NumericValueSelectListItem>
+        )ViewBag.SucursalesDestino).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == Model.IdSucursalDestino })
+        , new { @class = "form-control", @autofocus = "autofocus", @style = "background-color: #fff; border-color: #00b388; border-radius: 10px; opacity: 0.90; font-family: Gordita Medium !important;font-size: 13px !important;" })*@
+
+                        @*@Html.DropDownListFor(model => model.IdSucursalDestino,
+        ((IEnumerable<NumericValueSelectListItem>)ViewBag.SucursalesDestino).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == Model.IdSucursalDestino })
+        , new { @class = "form-control", @style = "background-color: #fff; border-color: #00b388; border-radius: 10px; opacity: 0.90; font-family: Gordita Medium !important;font-size: 13px !important;" })*@
+                        @Html.DropDownListFor(model => model.IdDepositoDestino,
+                     ((IEnumerable<NumericValueSelectListItem>)ViewBag.DepositosDestino).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == Model.IdDepositoDestino })
+                     , new { @class = "form-control", @style = "background-color: #fff;  border-color: #00b388; border-radius: 10px; opacity: 0.90; font-family: Gordita Medium !important;font-size: 13px !important;" })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="panel panel-default" style="background-color: #343335; color: white">
+            <div class="panel-heading" style="background-color: #343335; color: white">
+                <h2 class="panel-title"></h2>
+                <h4 class="panel-title" data-toggle="collapse" data-target="#collapseThree" style="margin-left:25px">Desde / Hasta</h4>
+            </div>
+            <div id="collapseThree" class="panel-collapse collapse" style="background-color: #343335">
+                <div class="panel-body">
+                    <div class="input-group">
+                        @Html.EditorFor(model => model.FechaDesde, new { htmlAttributes = new { @class = "form-control", @placeholder = "Fecha desde", @style = "background-color: #fff; border-color: #00b388; border-radius: 10px; opacity: 0.90; font-family: Gordita Medium !important;font-size: 13px !important;" } })
+                        @Html.EditorFor(model => model.FechaHasta, new { htmlAttributes = new { @class = "form-control", @placeholder = "Fecha hasta", @style = "background-color: #fff; border-color: #00b388; border-radius: 10px; opacity: 0.90; font-family: Gordita Medium !important;font-size: 13px !important;" } })
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button type="submit" id="btnsubmit" class="btn btn-default" style="margin-left: 120px !important; margin-top: 5px;">Buscar</button>
+    </div>
+
+}

@@ -1,0 +1,129 @@
+﻿@model PagedList.IPagedList<Softhouse.SigaMobile.Management.Models.NovedadModel>
+@using PagedList.Mvc;
+<link href="~/Content/PagedList.css" rel="stylesheet" type="text/css" />
+
+@{
+    ViewBag.Title = "Novedades";
+}
+<script>
+    $(document).ready(function () {
+        $('#btnBuscar').click(function (e)
+        {
+            $.ajax({
+                async: false,
+                url: '@Url.Action("Index", "Novedad")',
+                data: {
+                    currentFilter: $('#SearchString').val(), page: 1
+                    , vigenciaDesde: $('#vigenciaDesde').val(), vigenciaHasta: $('#vigenciaHasta').val()
+                },
+                type: 'GET',
+                success: function (objOperations) {
+                }
+            });
+
+        });
+    });
+</script>
+
+@using (Html.BeginForm("Index", "Novedad", FormMethod.Get))
+{
+    <div class="row" style="padding:15px 30px 15px 30px;">
+        <div class="col-md-12 col-lg-12">
+            <div class="form-horizontal">
+                <div style="float:left">
+                    @Html.ActionLink("Nuevo", "Create", "Novedad", new { @class = "btn btn-default" })
+                </div>
+                <div style="float:right; width:90%;">
+                    <div class="input-group">
+                        @*<label class="control-label col-md-1">Vigencia Desde</label>*@
+                        @Html.EditorFor(model => model[0].FechaDesde, new { htmlAttributes = new { @class = "form-control col-md-1", @placeholder = "Vigencia desde", @id = "vigenciaDesde" } })
+                        @*<label class="control-label col-md-1">Vigencia Hasta</label>*@
+                        @Html.EditorFor(model => model[0].FechaHasta, new { htmlAttributes = new { @class = "form-control col-md-1", @placeholder = "Vigencia hasta", @id = "vigenciaHasta" } })
+                        @Html.TextBox("SearchString", ViewBag.CurrentFilter as string, new { @class = "form-control col-md-1", @placeholder = "Buscar por Título / descripción" })
+                        <span class="input-group-btn">
+                            <button class="btn btn-default" type="button" id="btnBuscar">Buscar</button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+}
+@{
+    var padding = Request.Browser.IsMobileDevice ? "15px 30px 15px 5px" : "15px 30px 15px 30px";
+    var minwidth = Request.Browser.IsMobileDevice ? "610px" : "900px";
+}
+
+
+<table class="table" style="padding:@padding;min-width:@minwidth">
+    <tr class="webgrid-header">
+        <th class="webgrid-header"></th>
+        <th class="webgrid-header">
+            @Html.ActionLink("Titulo", "Index", new { sortOrder = ViewBag.NameSortParm, currentFilter = ViewBag.CurrentFilter })
+        </th>
+        <th class="webgrid-header">
+            @Html.ActionLink("Detalle", "Index", new { sortOrder = ViewBag.DateSortParm, currentFilter = ViewBag.CurrentFilter })
+        </th>
+        <th class="webgrid-header">Desde</th>
+        <th class="webgrid-header">Hasta</th>
+        <th class="webgrid-header"></th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        if (item.Id > 0)
+        {
+            <tr>
+                <td>
+                    <img src=@Html.DisplayFor(modelItem => item.Imagen) alt="Imágen" width="50" height="50" />
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Titulo)
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Detalle)
+                </td>
+                <td>
+                    @*@Html.DisplayFor(model => item.VigenciaDesde)*@
+                    @Html.Raw("<span>" + (item.FechaDesde.HasValue ? item.FechaDesde.Value.ToString("dd/MM/yyyy") : "") + "</span>")
+                </td>
+                <td>
+                    @*@Html.DisplayFor(model => item.VigenciaHasta)*@
+                    @Html.Raw("<span>" + (item.FechaHasta.HasValue ? item.FechaHasta.Value.ToString("dd/MM/yyyy") : "") + "</span>")
+                </td>
+                <td>
+                    @Html.Raw("<a data-modal='' href='/Novedad/Edit/" + item.Id + "' id='" + item.Id + "' title='Editar'> <span style='font-size:22px; color: #818181' class='fa fa-pencil-square-o'> </span> </a>")
+                    @Html.Raw("<a data-modal='' href='/Novedad/Delete/" + item.Id + "' id='" + item.Id + "' title='Eliminar'> <span style='font-size:22px; color: #818181' class='fa fa-trash-o'> </span> </a>")
+                </td>
+            </tr>
+        }
+    }
+
+</table>
+<br />
+<div class="form-horizontal">
+    <div class="form-group">
+        <label class="control-label col-md-2">Página @(Model.PageCount < Model.PageNumber ? 0 : Model.PageNumber) de @Model.PageCount</label>
+        @Html.PagedListPager(Model, page => Url.Action("Index",
+                new { page, sortOrder = ViewBag.CurrentSort, currentFilter = ViewBag.CurrentFilter, vigenciaDesde = Model[0].FechaDesde, vigenciaHasta = Model[0].FechaHasta })
+            , new PagedListRenderOptions
+            {
+                LinkToFirstPageFormat = "◄◄ "
+                ,
+                     LinkToPreviousPageFormat = "◄ "
+                ,
+                     LinkToNextPageFormat = " ►"
+                ,
+                     LinkToLastPageFormat = " ►►"
+                ,
+                     DisplayEllipsesWhenNotShowingAllPageNumbers = true
+                ,
+                     EllipsesFormat = "&#8230;"
+                ,
+                     PageCountAndCurrentLocationFormat = "Página {0} de {1}."
+
+        }
+            )
+    </div>
+</div>

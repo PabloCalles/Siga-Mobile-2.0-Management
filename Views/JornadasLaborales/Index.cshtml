@@ -1,0 +1,286 @@
+﻿@model CustomPagedList<Softhouse.SigaMobile.Management.Models.JornadaLaboralModel>
+@using PagedList.Mvc;
+@using Softhouse.SigaMobile.BusinessComponent;
+@using Softhouse.SigaMobile.Entities;
+
+<link href="~/Content/PagedList.css" rel="stylesheet" type="text/css" />
+<style>
+    .btn-default:active,
+    .btn-default.active,
+    .open > .dropdown-toggle.btn-default {
+        background-color: white !important;
+        border-color: #388573;
+    }
+    .form-group .bootstrap-select {
+        background-color: white !important;
+    }
+
+    .dropdown .bootstrap-select {
+        background-color: white !important;
+        max-width: 36.5% !important;
+    }
+
+    .bootstrap-select > .dropdown-toggle {
+        background-color: white !important;
+        color: #555555 !important;
+    }
+    .bootstrap-select .dropdown-toggle:focus {
+        border: 1px solid #00B388 !important;
+        outline: 0px !important;
+        outline-offset: 0px !important;
+    }
+
+    .pagination > .active > a,
+    .pagination > .active > span,
+    .pagination > .active > a:hover,
+    .pagination > .active > span:hover,
+    .pagination > .active > a:focus,
+    .pagination > .active > span:focus {
+        background-color: #33B59D;
+        border: 1px solid #33B59D;
+    }
+
+    .btn-default {
+        background-color: #33B59D;
+        border: 1px solid #ccc;
+    }
+    .bootstrap-select .dropdown-toggle:focus {
+        border: 1px solid #00B388 !important;
+        outline: 0px !important;
+        outline-offset: 0px !important;
+    }
+
+    .bootstrap-select .dropdown-toggle:active {
+        border: 1px solid #00B388 !important;
+        outline: 0px !important;
+        outline-offset: 0px !important;
+    }
+   .caretddl {
+        color: #080808 !important;
+        font-weight: bold;
+        font-size: 16px;
+        vertical-align: middle;
+        margin-right: -6px;
+    }
+    div.dropdown.bootstrap-select.form-control.bs3 {
+        max-width: 350px;
+        margin-right: 57px;
+    }
+    span.sec_icon {
+        min-height: 48px;
+        min-width: 48px;
+        font-size: 12px;
+        border: 1px solid #00b388;
+        display: inline-block;
+        text-align: center;
+        line-height: 14px !important;
+        border-radius: 24px;
+        color: #00b388;
+        padding-top: 17px;
+        /* margin-left: 15px; */
+    }
+</style>
+
+@{
+    ViewBag.Title = "Jornadas Laborales de Venta Directa";
+    var fechaPedido = new DateTime();
+    var desde = new DateTime();
+    desde = DateTime.Now;
+    var hasta = new DateTime();
+    var isBackdoor = false;
+    var isSupervisor = false;
+    var empresaNombre = "";
+    var vendedorNombre = "";
+    var viewSeller = false;
+    if (@Session["_user"] != null)
+    {
+        var user = (Softhouse.SigaMobile.Management.Models.UsuarioModel)Session["_user"];
+        isBackdoor = user.IsBackdoor;
+        isSupervisor = user.IsSuperUser;
+        empresaNombre = user.NombreEmpresa;
+        var vendedores = (IEnumerable<NumericValueSelectListItem>)ViewBag.VendedoresDS;
+        vendedorNombre = vendedores.FirstOrDefault(z => z.Value == Convert.ToInt32(user.NroVendedor)).Text;
+        viewSeller = Softhouse.SigaMobile.Management.Security.TienePermiso(Softhouse.SigaMobile.Management.Security.Permisos.PermitirVisualizarVendedores, user);
+
+    }
+}
+
+@*<p>
+        @Html.ActionLink("Create New", "Create")
+    </p>*@
+
+@using (Html.BeginForm("Index", "JornadasLaborales", FormMethod.Get))
+{
+    <div class="row" style="padding:15px 30px 15px 30px;">
+        <div style="float:right; width:82%;">
+            <div class="form-group">
+                <span class="input-group-btn">
+                    @Html.TextBoxFor(x => Model.FechaDesde, "{0:yyyy-MM-dd}", new { @class = "form-control col-md-1", @type = "date", @placeholder = "Fecha desde", @style = "width: 140px!important;font-family: Gordita Medium !important;font-size: 14px !important;" })
+                    @Html.Label("AL", "AL", htmlAttributes: new { @class = "control-label col-md-1", @style = "font-family: Gordita Medium !important;font-size: 14px !important;width: 50px!important;padding-top: 9px!important;" })
+                    @Html.TextBoxFor(x => Model.FechaHasta, "{0:yyyy-MM-dd}", new { @class = "form-control col-md-1", @type = "date", @placeholder = "Fecha hasta", @style = "margin-right: 5px;width: 140px!important;font-family: Gordita Medium !important;font-size: 14px !important;" })
+                    @Html.TextBox("SearchString", ViewBag.CurrentFilter as string, new { @class = "form-control col-md-3", @placeholder = "Buscar por Nombre", @style = "font-family: Gordita Medium !important;font-size: 14px !important;" })
+                    <button type="submit" style="margin-left:5px" class="btn btn-default">Buscar</button>
+                </span>
+            </div>
+            <div class="form-group">
+                <span class="input-group-btn">
+                    @if (isBackdoor)
+                    {
+                        @Html.DropDownListFor(x => x.IdEmpresa,
+((IEnumerable<NumericValueSelectListItem>)ViewBag.Empresas).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == (Model == null ? 0 : Model.IdEmpresa) })
+, new { @class = "form-control col-md-3 widthMobile", @style = "font-family: Gordita Medium !important;font-size: 14px !important;" })
+
+                        @*@Html.DropDownList("empresa", ((IEnumerable<NumericValueSelectListItem>)ViewBag.Empresas).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == 0 })
+                    , new { @class = "form-control col-md-3", @style = "font-family: Gordita Medium !important;font-size: 14px !important;" })*@
+                    }
+                    else
+                    {
+                        @*@Html.Label(empresaNombre, htmlAttributes: new { @class = "control-label col-md-6" })*@
+                        @Html.Label("NombreEmpresa", empresaNombre, htmlAttributes: new { @class = "control-label col-md-3", @style = "width: 350px;font-family: Gordita Medium !important;font-size: 14px !important;margin-top: 10px" })
+
+                    }
+                    @Html.Label("noborrar1", "AL", htmlAttributes: new { @class = "control-label col-md-1", @style = "font-family: Gordita Medium !important;font-size: 14px !important;width: 57px!important;padding-top: 9px!important;color:transparent" })
+                    @Html.DropDownListFor(x => x.IdZona,
+((IEnumerable<NumericValueSelectListItem>)ViewBag.ZonasDS).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString()
+, Selected = x.Value == (Model == null ? 0 : Model.IdZona) })
+, new { @class = "form-control", @style = "font-family: Gordita Medium !important;font-size: 14px !important;" })
+                </span>
+            </div>
+            <div class="form-group">
+                <span class="input-group-btn">
+                    @if (isBackdoor || isSupervisor || viewSeller)
+                    {
+                        @Html.DropDownListFor(x => x.IdVendedor,
+  ((IEnumerable<NumericValueSelectListItem>)ViewBag.VendedoresDS).Select(x => new SelectListItem { Text = x.Text, Value = x.Value.ToString(), Selected = x.Value == (Model == null ? 0 : Model.IdVendedor) })
+  , new { @class = "form-control col-md-3 widthMobile", @style = "font-family: Gordita Medium !important;font-size: 14px !important;margin-right: 57px;" })
+
+                    }
+                    else
+                    {
+                        @Html.Label("NombreVendedor", vendedorNombre, htmlAttributes: new { @class = "control-label col-md-3", @style = "margin-top: 10px;font-family: Gordita Medium !important;font-size: 14px !important;margin-right: 57px;" })
+
+                    }
+                </span>
+            </div>
+
+
+        </div>
+        <div style="float:left">
+            @*@Html.ActionLink("Nuevo", "Create", "NoCompras", new { @class = "btn btn-default" })*@
+            @*@Html.ActionLink("Exportar", "Export", "NoComprasDS", new { @class = "btn btn-default" })*@
+            <a class="btn btn-default" data-original-title="Exportar a Excel" data-toggle="tooltip" data-container="body" data-placement="bottom"
+               href="/JornadasLaborales/ExportData">Exportar</a>
+
+        </div>
+        </div>
+
+}
+
+<table class="table table-striped">
+    <tr class="webgrid-header" style="background-color: #33B59D; border-top: 1px solid #ddd; border-bottom: 1px solid #388573; ">
+        <th class="webgrid-header" style="background-color: #33B59D; border-bottom: 1px solid #388573;">Apertura</th>
+        <th class="webgrid-header" style="background-color: #33B59D; border-bottom: 1px solid #388573;">Cierre</th>
+        <th class="webgrid-header" style="background-color: #33B59D; border-bottom: 1px solid #388573; text-align: left; vertical-align: middle;">Vendedor</th>
+        <th class="webgrid-header" style="background-color: #33B59D; border-bottom: 1px solid #388573; text-align: right; vertical-align: middle;">Pedidos</th>
+    </tr>
+
+    @foreach (var item in Model.Page)
+    {
+        <tr>
+            <td style="font-size: 14px; text-align: left; vertical-align: middle; border-right: 1px solid #ddd !important;">
+                @Html.DisplayFor(modelItem => item.FechaApertura)
+            </td>
+            <td style="font-size: 14px; text-align: left; vertical-align: middle; border-right: 1px solid #ddd !important;">
+                @Html.DisplayFor(modelItem => item.FechaCierre)
+            </td>
+            <td style="font-size: 14px; text-align: left; vertical-align: middle; border-right: 1px solid #ddd !important;">
+                @Html.DisplayFor(modelItem => item.CodigoVendedor)
+                @Html.Raw(" | <span style='color: #999;'>" + (!string.IsNullOrEmpty(item.NombreVendedor) ? item.NombreVendedor : "") + "</span>")
+            </td>
+            <td style="font-size: 14px; text-align: right; vertical-align: middle; border-right: 1px solid #ddd !important;">
+                @if (item.FechaCierre != null)
+                {
+                    @Html.Raw("<span style='color: #999;'>Cantidad: " + item.CantidadPedido + " Total: " + item.StrTotalPedido + "</span>")
+                }
+                else
+                {
+                    @Html.Raw("<span style='color: #999;'></span>")
+                }
+            </td>
+        </tr>
+    }
+
+</table>
+<br />
+<div class="form-horizontal">
+    <div class="form-group">
+        <label class="control-label col-md-2">Página @(Model.Page.PageCount < Model.Page.PageNumber ? 0 : Model.Page.PageNumber) de @Model.Page.PageCount</label>
+        @Html.PagedListPager(Model.Page, page => Url.Action("Index",
+                    new
+                    {
+                        page,
+                        sortOrder = ViewBag.CurrentSort,
+                        currentFilter = ViewBag.CurrentFilter,
+                        searchString = ViewBag.CurrentFilter,
+                        FechaDesde = Model.FechaDesde,
+                        FechaHasta = Model.FechaHasta,
+                        IdEmpresa = Model.IdEmpresa,
+                        IdVendedor = Model.IdVendedor,
+                        IdZona = Model.IdZona,
+                        isDirectSale = "1"
+                    })
+            , new PagedListRenderOptions
+            {
+                LinkToFirstPageFormat = "◄◄ "
+                ,
+                LinkToPreviousPageFormat = "◄ "
+                ,
+                LinkToNextPageFormat = " ►"
+                ,
+                LinkToLastPageFormat = " ►►"
+                ,
+                DisplayEllipsesWhenNotShowingAllPageNumbers = true
+                ,
+                EllipsesFormat = "&#8230;"
+                ,
+                PageCountAndCurrentLocationFormat = "Página {0} de {1}."
+
+            }
+            )
+    </div>
+</div>
+@{
+
+    var styleModal = Request.Browser.IsMobileDevice ? "width: 99%" : "width: max-content;";
+}
+<div id='modalDetalle' class='modal'>
+    <div class="modal-dialog">
+        <div class="modal-content" style="@styleModal">
+            <div id='myModalContent'></div>
+        </div>
+    </div>
+</div>
+<script>
+
+    $(document).ready(function () {
+        $('#IdZona').attr('data-live-search', true);
+        $('#IdZona').selectpicker({ title: 'Seleccione Zona', size: 10 });
+        $('#IdVendedor').attr('data-live-search', true);
+        $('#IdVendedor').selectpicker({ title: 'Seleccione Vendedor', size: 10 });
+
+        $('.bs-caret').each(function () {
+            $(this).html('<span class="fa fa-angle-down caretddl" ></span>');
+        });
+
+        $('#IdEmpresa').change(function() {
+              $.getJSON(url, { idEmpresa: $(this).val() }, function(response) {
+                  reasons.empty();
+                    $.each(response, function(index, item) {
+                        reasons.append($('<option></option>').val(item.Value).text(item.Text));
+                    });
+                  $("#IdMotivo option[value='0']").attr("selected", true);
+                  reasons.selectpicker('refresh');
+               });
+            });
+    });
+</script>

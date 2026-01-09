@@ -1,0 +1,101 @@
+﻿@model Softhouse.SigaMobile.Management.Models.EmpresaModel
+
+<style>
+    .mapboxgl-ctrl-geocoder {
+        width: 600px !important;
+    }
+
+    .geocoder-dropdown-item {
+        padding: 5px !important;
+    }
+
+    .geocoder-dropdown-icon {
+        margin-right: 10px !important;
+        margin-top: 10px !important;
+    }
+
+    .mapboxgl-ctrl-geocoder--icon {
+        margin-top: 0px !important;
+        margin-right: 10px !important;
+    }
+
+    svg {
+        margin: 0px !important;
+    }
+
+    .geocoder-dropdown-text {
+        color: #5a3fc0 !important;
+        font-family: Gordita Medium !important;
+        font-size: larger;
+    }
+
+
+    #map {
+        top: 10%;
+        bottom: 0;
+        height: 85%;
+        position: absolute;
+        width: 85%;
+    }
+
+    #marker {
+        background-image: url('https://docs.mapbox.com/mapbox-gl-js/assets/washington-monument.jpg');
+        background-size: cover;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        cursor: pointer;
+    }
+
+    .mapboxgl-canvas {
+        width: 100% !important; /*1300px;*/
+        height: 100% !important;
+    }
+
+    .mapboxgl-popup {
+        font-family: Gordita Medium !important;
+        font-size: 14px !important;
+        max-width: max-content !important;
+        display: flex !important;
+        overflow-y: scroll !important;
+        background-color: white !important;
+        position: static !important;
+    }
+
+    .mapboxgl-map {
+        font-family: Gordita Medium !important;
+        font-size: 14px !important;
+    }
+</style>
+<div style="width: 800px; height: 600px">
+    <div class="modal-header">
+        @*<button type="button"  class="btn btn-success"><i class="fa fa-file-excel"></i></button>*@
+        <div style="float:right;display:flex;">
+            @*<a id="exporttable" href="#" style="padding-right:5px" data-original-title="Exportar a Excel" data-toggle="tooltip" data-container="body" data-placement="bottom"><img width="16" height="21" style="margin-bottom:5px" class="img-color" src="/Images/file-excel-solid.png"></a>*@
+            <button type="button" class="close" style="font-size: 26px!important;" data-original-title="Cerrar" data-toggle="tooltip" data-container="body" data-placement="bottom" data-dismiss="modal" aria-hidden="true">×</button>
+        </div>
+        <span class="modal-title" id="myModalLabel" style="font-family: Gordita Medium !important; font-size: 24px !important;"></span>
+    </div>
+    <div id="map" style="width: 790px; margin: 0; text-align: left;"></div>
+    @*@Html.Raw("<div id='el" + Model.Id + "'></div>")*@
+</div>
+
+
+<script>
+    mapboxgl.accessToken = 'pk.eyJ1Ijoic29mdGhvdXNlIiwiYSI6ImNsNmNpNjF2eTBnbGMzaW55eHIwdGEzZjQifQ.SKQ0HS7h_9ro89joU2dv8A';
+    var longitud = @Model.Longitud.Replace(",", ".");
+    var latitud = @Model.Latitud.Replace(",", ".");
+    new mapboxgl.Marker({ color: '#00B388', rotation: 0 })
+        .setLngLat({
+            lng: longitud,
+            lat: latitud
+        })
+       .setPopup(new mapboxgl.Popup({ offset: 25 }).setText(
+           longitud + ' , ' + latitud + '\n'+'@Html.Raw(Model.Nombre)'
+        )).addTo(new mapboxgl.Map({
+            container: 'map',
+            style: 'mapbox://styles/mapbox/streets-v11',
+            center: [longitud, latitud],
+            zoom: 15
+        }).addControl(new mapboxgl.NavigationControl(), 'top-right'));// 'top-left'));
+</script>

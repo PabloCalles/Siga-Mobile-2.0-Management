@@ -1,0 +1,199 @@
+﻿@model List<Softhouse.SigaMobile.Management.Models.DetalleIndicadorModel>
+@using Utils;
+@using Softhouse.SigaMobile.Entities;
+@using Newtonsoft.Json;
+@using Softhouse.SigaMobile.Management.Models;
+
+
+@{
+    ViewBag.Cantidad = Model[0].Cantidad;
+    ViewBag.Total = Model[0].Total;
+
+    if (Session["title"] != null)
+    {
+        ViewBag.Title = (string)Session["title"];
+    }
+    else
+    {
+        ViewBag.Title = "";
+
+    }
+    if (Session["codusu"] != null)
+    {
+        ViewBag.IdUsuario = (int)Session["codusu"];
+    }
+    else
+    {
+        ViewBag.IdUsuario = 0;
+
+    }
+    if (Session["sucur"] != null)
+    {
+        ViewBag.Sucursales = (IEnumerable<NumericValueSelectListItem>)Session["sucur"];
+    }
+    else
+    {
+        ViewBag.Sucursales = new List<NumericValueSelectListItem>();
+
+    }
+}
+<div >
+    <div class="modal-header">
+        @*<button type="button"  class="btn btn-success"><i class="fa fa-file-excel"></i></button>*@
+        <div style="float:right;display:flex;">
+            @if (Model[0].Tipo == "OPZ" || Model[0].Tipo == "OXZ")
+            {
+                <a href="@Url.Action("PrintAll", "DashboardDirectSale", new { title = Model[0].Title, tipo = Model[0].Tipo, codzon = Model[0].IdValor })" style="padding-right: 5px" data-original - title="Exportar a Excel" data-toggle="tooltip" data-container="body" data-placement="bottom"><img width="16" height="21" style="margin-bottom:5px" class="img-color" src="/Images/file-excel-solid.png"></a>
+            }
+            else
+            {
+            <a id="exporttable" href="#" style="padding-right:5px" data-original-title="Exportar a Excel" data-toggle="tooltip" data-container="body" data-placement="bottom"><img width="16" height="21" style="margin-bottom:5px" class="img-color" src="/Images/file-excel-solid.png"></a>
+            }
+            <button type="button" class="close" style="font-size: 26px!important;" data-original-title="Cerrar" data-toggle="tooltip" data-container="body" data-placement="bottom" data-dismiss="modal" aria-hidden="true">×</button>
+        </div>
+        <span class="modal-title" id="myModalLabel" style="font-family: Gordita Medium !important; font-size: 15px !important;"></span>
+    </div>
+    <div class="scroll_container" style=" overflow: auto;max-height:600px;">
+        <table class="table table-striped table-hover " id="htmltable" style="margin-left: 5px; margin-right: 5px; width: max-content;table-layout:fixed">
+            @if (Model[0].Tipo == "OPZ" || Model[0].Tipo == "OXZ")
+            {
+                <tr>
+                    <td colspan="2" style="border-top: 1px solid white !important; "></td>
+                    <th class="webgrid-header" colspan="3" style="width: max-content; text-align: center; border-right: 1px solid #ddd !important; ">Venta Neta</th>
+                    <th class="webgrid-header" colspan="2" style="width: max-content; text-align: center; border-right: 1px solid #ddd !important; ">Dif / Mes Anterior</th>
+                    <th class="webgrid-header" colspan="2" style="width: max-content; text-align: center; border-right: 1px solid #ddd !important; ">Dif / Año Anterior</th>
+                    <th class="webgrid-header" colspan="2" style="width: max-content;text-align: center;">Dif / Objetivo</th>
+                </tr>
+            }
+            <tr class="webgrid-header">
+                @{
+                    var last = Model.Count - 1;
+                var pkColumn = -1;
+                for (int h = 0; h < Model[0].Items.Count; h++)
+                {
+
+                    var columna = Model[0].Items[h];
+                    var align = Model[last].Items[h];
+                    var stylewidth = "max-content";
+                    @Html.Raw("<th class=\"webgrid-header\" style=\"width: " + stylewidth + ";text-align: " + align + ";border-right: 1px solid #ddd !important;\">" + columna + "</th>");
+                }
+                }
+            </tr>
+            @for (var i = 1; i < last; i++)
+            {
+                <tr>
+                    @for (int h = 0; h < Model[i].Items.Count; h++)
+                    {
+                        //if (h == pkColumn)
+                        //    continue;
+                        if (h == pkColumn)
+                        {
+                            continue;
+                        }
+                        var columna = Model[i].Items[h];
+                        var align = Model[last].Items[h];
+                        var classname = columna == "Cumplida" ? "class=\"state-green\"" :
+                            columna == "Cumplida Parcial" ? "class=\"state-orange\"" :
+                            columna == "Pendiente" ? "class=\"state-red\"" : "";
+
+                        @Html.Raw("<td " + classname + " style=\"width: max-content;text-align: " + align + ";\">" + columna + "</td>");
+                    }
+
+                </tr>
+            }
+            @if (Model[0].Tipo == "VPV")
+            {
+                <tr>
+                    <td colspan="2" style="width: max-content; text-align: right; border-top: 1px solid #00B388; ">TOTAL</td>
+                    <td colspan="3" style="width: max-content; text-align: right; border-top: 1px solid #00B388; ">@Model[0].Cantidad</td>
+                </tr>
+            }
+        </table>
+    </div>
+</div>
+<script src="~/Scripts/table2excel.js"></script>
+@*<script src="http://www.jqueryscript.net/demo/Export-Html-Table-To-Excel-Spreadsheet-using-jQuery-table2excel/src/jquery.table2excel.js"></script>*@
+<script>
+    $(function () {
+        var cantidad = '@Model[0].Cantidad';
+        var total = '@Model[0].Total';
+
+            $(".anchorImage").click(function ()
+            {
+                var $buttonClicked = $(this);
+                var title = $buttonClicked.attr('data-title');
+                var id = $buttonClicked.attr('data-id');
+                var sheetname = $buttonClicked.attr('data-name');
+
+                var options = { "backdrop": "static", keyboard: true };
+                $.ajax({
+                    type: "GET",
+                    url: '@Url.Action("GetDetalleImagen", "Dashboard")',
+                    contentType: "application/json; charset=utf-8",
+                    data: { "title": title, "id":id },
+                    datatype: "json",
+                    success: function (data) {
+                        if ($(".modal-content").attr("style") == "width: max-content;") {
+                            $(".modal-content").attr("style", "width: max-content;right: 40%;top:-30px");
+                        }
+                        $('#myModalContent').html(data);
+                        $('#modalDetalle').modal(options);
+                        $('#myModalImgLabel').html(sheetname + " - Imágenes cargadas");
+                        $('#modalDetalle').modal('show');
+                    },
+                    error: function () {
+                        //alert("Dynamic content load failed.");
+                    }
+                });
+
+            });
+        $("#exporttable").click(function (e) {
+            var $buttonClicked = $(this);
+            var title = $buttonClicked.attr('data-id');
+            var fileName = title.replace(/ /g, "") + new Date().toISOString().replace(/[\-\:\.]/g, "") + ".xls";
+            //alert(fileName);
+            var table = $("#htmltable");
+
+            //var dt = new Date();
+            //var day = dt.getDate();
+            //var month = dt.getMonth() + 1;
+            //var year = dt.getFullYear();
+            //var hour = dt.getHours();
+            //var mins = dt.getMinutes();
+            //var postfix = day + "." + month + "." + year + "_" + hour + "." + mins;
+            ////creating a temporary HTML link element (they support setting file names)
+            //var a = document.createElement('a');
+            ////getting data from our div that contains the HTML table
+            //var data_type = 'data:application/vnd.ms-excel';
+            //var table_div = $("#htmltable");
+            //var table_html = table_div.outerHTML.replace(/ /g, '%20');
+            //a.href = data_type + ', ' + table_html;
+            ////setting the file name
+            //a.download = 'exported_table_' + postfix + '.xls';
+            ////triggering the function
+            //a.click();
+            ////just in case, prevent default behaviour
+            //e.preventDefault();
+
+            if (table && table.length) {
+                $(table).table2excel({
+                    sheetName: title,
+                    filename: fileName
+                });
+                //$(table).table2excel({
+                //    exclude: ".noExl",
+                //    name: title,
+                //    filename: fileName,
+                //    fileext: ".xlsx",
+                //    exclude_img: true,
+                //    exclude_links: true,
+                //    exclude_inputs: true,
+                //    preserveColors: true
+                //});
+            }
+        });
+        $('[data-toggle="tooltip"]').tooltip()
+    })
+
+</script>
+

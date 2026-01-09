@@ -1,0 +1,237 @@
+﻿@model Softhouse.SigaMobile.Management.Models.IndicadorModel
+@*<div>
+        <style>
+            div.google-visualization-tooltip {
+                border: 1px solid #808080 !important;
+                position: absolute !important;
+                box-shadow: 7px 7px 5px 0px rgba(50, 50, 50, 0.75) !important;
+                font-size: 12px !important;
+            }
+
+            rect[Attributes Style] {
+                x: 20;
+                y: 0;
+                width: 203px;
+                height: 173px;
+                stroke: none;
+                stroke-width: 0;
+                fill-opacity: 0;
+                fill: rgb(255, 255, 255);
+                padding-right: 20px;
+            }
+        </style>
+        <div id="chart_div" style="width:90%;height:180px"></div>
+    </div>*@
+
+@*@Html.Raw("<div id='chart_div" + Model.Tipcom + "' class='chartWidth' style='width:520px;height:180px;border-right: 2px solid #00B388;box-shadow: 2px 1px #e5eceb;'></div>")*@
+<div>
+    @*@Html.Raw("<div id='png" + Model.Tipcom + "' style='background: #fff; margin-bottom: -25px; padding-top: 10px;  position: absolute;font-family: Gordita Medium;'></div>")*@
+    @*@Html.Raw("<div class='x_content collapse show' id='collapse" + Model.Tipcom + "' style='background: #fff; margin-bottom: 10px; padding-bottom: 15px;  padding-top: 20px;  box-shadow: 0px 4px 36px #e4e4e4;' ><div id='chart_div" + Model.Tipcom + "' style='width: auto;margin: 0; text-align: left; '></div><div id='table_div" + Model.Tipcom + "' style='width: 50%;position: absolute;left: 50%;top: 10%;'></div></div>")*@
+    @Html.Raw("<div id='chart_div" + Model.Tipcom + "' style='width: auto;margin: 0; text-align: left; '></div>")
+    @Html.Raw("<div class='homepage-sec1-fl-right' style='display: inline-flex;position: absolute; top: 0%;right: 2%'>" +
+    "<h4 style='text-align: center; font-weight: bold; text-overflow: ellipsis; white-space: nowrap; ' title='Detalle " + Model.Title + "'>Detalle</h4>" +
+                "<a class='anchorCollapse' data-id='table_div" + Model.Tipcom + "' style='padding: 10px 15px 15px;color: #00b388;'><i class='fa fa-chevron-down'></i></a></div>" +
+                "<div class='clearfix'></div>" +
+                "<div class='collapse' id='table_div" + Model.Tipcom + "' style='position: absolute; top: 15%;right: 2%'></div>")@*right: 2 %;*@
+                @Html.Raw("<div id='legend-tooltip-" + Model.Tipcom + "' class='ggl-tooltip hidden'><div id='series-name-" + Model.Tipcom + "'></div></div>")
+            </div>
+    <style>
+    
+    /*    #chart_divRQR > div > div:nth-child(1) > div > svg > g:nth-child(3) {
+        left: -15px !important;
+    }*/
+    </style>
+    <script src="https://www.gstatic.com/charts/loader.js"></script>
+    <script>
+    $(document).ready(function () {
+                    var chartTitle = "@Html.Raw(Model.Title)";
+                    var column1 = "@Html.Raw(Model.Tipcom == "RIP" || Model.Tipcom == "RM" || Model.Tipcom == "DM" ?
+                                  "Depósito": Model.Tipcom =="EG"?"Usuario":"Sucursal")";
+                    google.charts.load('current', { packages: ['corechart', 'table'], language: 'es' });
+                    google.charts.setOnLoadCallback(drawChart);
+                    var colorPallette = ['#2874a6', '#00B388', '#dc7633', '#f1c40f', '#1e8449', '#4285F4', '#6c3483', '#DB4437', '#aaab95', '#75827f'];
+                    colorPallette = randomArrayShuffle(colorPallette);
+                    function drawChart() {
+                        var chartData = @Html.Raw(Json.Encode(Model.CharData));
+                        setdraw(chartData);
+                    }
+                    function randomArrayShuffle(array) {
+                        var currentIndex = array.length, temporaryValue, randomIndex;
+                        while (0 !== currentIndex) {
+                            randomIndex = Math.floor(Math.random() * currentIndex);
+                            currentIndex -= 1;
+                            temporaryValue = array[currentIndex];
+                            array[currentIndex] = array[randomIndex];
+                            array[randomIndex] = temporaryValue;
+                        }
+                        return array;
+                    }
+                    function setdraw(pchartData) {
+                        var data = google.visualization.arrayToDataTable(pchartData);
+                        var options = {
+                    titleTextStyle: {
+                                color: '#00B388',    // any HTML string color ('red', '#cc00cc')
+                                fontname:'Gordita Medium',
+                        //fontName: '"Helvetica Neue", Roboto, Arial, "Droid Sans", sans-serif',//'Gordita Light', // i.e. 'Times New Roman'
+                        fontSize: 14, // 12, 18 whatever you want (don't specify px)
+                        bold: false,    // true or false
+                        italic: false// true of false
+                    },
+                    width: 400,
+                    title: chartTitle,
+                    tooltip: { textStyle: { color: '#000000' }, showColorCode: true, isHtml: true },
+                    //pieSliceText:'value-and-percentage',
+                    pieSliceText: 'percentage',
+                    legend:'none',//{ position: 'right', alignment: 'start', textStyle: { fontName: '"Helvetica Neue", Roboto, Arial, "Droid Sans", sans-serif', fontSize: 9, color: '#999999' }, maxLines: 5 , padding: 0, margin: -10 },
+                    pieHole: 0.5,
+                    /*sliceVisibilityThreshold: 0,*/
+                    pieStartAngle: 30,
+                    chartArea: {
+                    right: '50%', top: -10, width: '100%', height: '90%'
+                        /*left: '50%', top: -10, width: '100%', height: '90%'*/
+                    },
+                    colors: colorPallette,
+                    //slices: {},
+                    //VA animation: {
+                    //VA     duration: 80
+                    //VA }
+                };
+
+                var optionsTable = {
+                        titleTextStyle: {
+                color: '#00B388',    // any HTML string color ('red', '#cc00cc')
+                        fontname: 'Gordita Medium',
+                            //fontName: '"Helvetica Neue", Roboto, Arial, "Droid Sans", sans-serif',//'Gordita Light', // i.e. 'Times New Roman'
+                            fontSize: 14, // 12, 18 whatever you want (don't specify px)
+                            bold: false,    // true or false
+                            italic: false// true of false
+                        },
+                        tooltip: { textStyle: { color: '#000000' }, showColorCode: true, isHtml: true },
+                        //pieSliceText:'value-and-percentage',
+                        allowHtml: true,
+                        colors: colorPallette,
+                        border:0,
+                        backgroundColor: { fill: 'transparent' }
+            };
+            /*options.slices[data.getSortedRows([{ column: 1, desc: true }])[0]] = { offset: 0.15 };*/
+            var formatter = new google.visualization.NumberFormat({ decimalSymbol: ',', groupingSymbol: '.', negativeColor: 'red', negativeParens: true, prefix: '$ ' });
+                formatter.format(data, 1);
+
+                var chart_div = document.getElementById('chart_div' + '@Html.Raw(Model.Tipcom)');
+        var barChart = new google.visualization.PieChart(chart_div);
+        var arrayLength = 0;
+
+                if (data.Vf != null)
+                    arrayLength = data.Vf.length;
+                else if (data.Wf != null)
+                    arrayLength = data.Wf.length;
+
+                var total = 0.00;
+                for (var i = 0; i < arrayLength; i++) {
+                    var val = data.getValue(i, 1);
+        total += val;
+                }
+    //data.addColumn({ type: 'string', role: 'tooltip' });
+    var dataTab = new google.visualization.DataTable({
+                        cols: [
+                            { id: 'color', label: '', type: 'string' },
+                            { id: 'sucursal', label: column1, type: 'string' },
+                            { id: 'participacion', label: '%', type: 'string' },
+                            { id: 'primaryKey', label: '', type: 'string' }
+                        ]
+                    });
+
+    for (var i = 0; i < arrayLength; i++) {
+        var key = data.getValue(i, 0);
+        var val = data.getValue(i, 1);
+        var cant = data.getValue(i, 3);
+        var idValor = data.getValue(i, 4);
+        var desglose = data.getValue(i, 2).replace(/(\r\n|\n|\r)/gm, "");
+
+    if (cant > 0) {
+        data.setFormattedValue(i, 0, key + '\n ( ' + cant + ' )' + desglose);
+        //data.setCell(i, 4, key + ' ( ' + cant + ' )');
+
+    }
+    else {
+        data.setFormattedValue(i, 0, key + ' ( ' + (val / total * 100).toFixed(2) + ' % ) ');// + desglose);
+    }
+
+    dataTab.addRow(['', key.toString() + ' ( ' + cant + ' )', (val / total * 100).toFixed(2).toString() + ' % ', idValor.toString()]);
+    var style = "background-color: " + colorPallette[i] + ";border-radius: 6px;border-top: 4px solid #fff !important;border-bottom: 4px solid #fff !important;";
+    dataTab.setProperty(i, 0, 'style', style);
+    dataTab.setProperty(i, 1, 'id', 'id_'+ key);
+    dataTab.setProperty(i, 1, 'style', 'max-width:160px;');
+    dataTab.setProperty(i, 3, 'style', 'color:transparent;width:0');
+
+
+                }
+                    var view = new google.visualization.DataView(dataTab);
+    view.hideColumns([1]);
+
+    barChart.formatter = formatter;
+    barChart.draw(data, options);
+
+    var table_div = document.getElementById('table_div' + '@Html.Raw(Model.Tipcom)');
+    var table = new google.visualization.Table(table_div);
+
+                    @*google.visualization.events.addListener(table, 'ready', function () {
+                        $('.google-visualization-table-tr-even').each(function (e) {
+                            var idx = $('td:nth-child(4)', this).html();
+                            $(this).attr('id', 'row' + idx);
+                            $(this).attr('data-id', idx);
+                            $(this).attr('onclick', "selectHandler(" + table + ", " + dataTab + ",'@Html.Raw(Model.Tipcom)')");
+                        });
+                        $('.google-visualization-table-tr-odd').each(function (e) {
+                            var idx = $('td:nth-child(4)', this).html();
+                            $(this).attr('id', 'row' + idx);
+                            $(this).attr('data-id', idx);
+                        });
+                    });*@
+
+                    google.visualization.events.addListener(table, 'select', function () {
+                        selectHandler(table, dataTab,'@Html.Raw(Model.Tipcom)');
+                    });
+
+                    table.draw(dataTab, optionsTable); //{ showRowNumber: false, width: '100%', height: '100%' }
+
+
+        }
+
+        function selectHandler(table, dataTab, tipcom) {
+            var selection = table.getSelection();
+            if (selection.length === 0)
+                return;
+
+            var cell = event.target; //get selected cell
+            var val = dataTab.getValue(selection[0].row, 3);
+            var name = dataTab.getValue(selection[0].row, 1);
+            var title = "";
+
+            switch (tipcom) {
+                case "EG": title = "Etiquetas de Góndola"; break;
+                case "RIR": title = "Remitos Internos Recibidos"; break;
+                case "RQR": title = "Requerimientos Internos Realizados"; break;
+                case "RIP": title = "Remitos Internos Pendientes"; break;
+                case "RQP": title = "Requerimientos Internos Pendientes"; break;
+                case "RM": title = "Recepciones de Mercaderías"; break;
+                case "OCR": title = "Ordenes de Compra Recepcionadas"; break;
+                case "OCP": title = "Ordenes de Compra Efectuadas"; break;
+            }
+            openDetalle(title, val, name);
+            //alert(tipcom + " Row: " + selection[0].row + " Column: " + cell.cellIndex + " value = " + val + " name = " + name);
+
+        }
+        $('.openPrintable').click(function () {
+            var $buttonClicked = $(this);
+            var data = $buttonClicked.attr('data-id');
+
+            var image = new Image();
+            image.src = data;
+
+            var _window = window.open('');
+            _window.document.write(image.outerHTML);
+        });
+    });
+</script>
+

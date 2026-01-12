@@ -99,6 +99,26 @@
     <Reference Include="Select.HtmlToPdf, Version=22.2.0.0, Culture=neutral, PublicKeyToken=e0ae9f6e27a97018, processorArchitecture=MSIL">
       <HintPath>..\packages\Select.HtmlToPdf.NetCore.22.2.0\lib\net461\Select.HtmlToPdf.dll</HintPath>
     </Reference>
+    <Reference Include="Softhouse.SigaMobile.BusinessComponent, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>References\Softhouse.SigaMobile.BusinessComponent.dll</HintPath>
+    </Reference>
+    <Reference Include="Softhouse.SigaMobile.Configuration, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>References\Softhouse.SigaMobile.Configuration.dll</HintPath>
+    </Reference>
+    <Reference Include="Softhouse.SigaMobile.DataAccessComponents, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>References\Softhouse.SigaMobile.DataAccessComponents.dll</HintPath>
+    </Reference>
+    <Reference Include="Softhouse.SigaMobile.Entities, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>References\Softhouse.SigaMobile.Entities.dll</HintPath>
+    </Reference>
+    <Reference Include="Softhouse.SigaMobile.Mappings, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>References\Softhouse.SigaMobile.Mappings.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Buffers.4.5.0\lib\netstandard2.0\System.Buffers.dll</HintPath>
@@ -189,7 +209,7 @@
     </Reference>
     <Reference Include="Utils, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\..\Librerias Comunes\Utils.dll</HintPath>
+      <HintPath>References\Utils.dll</HintPath>
     </Reference>
     <Reference Include="WebActivatorEx, Version=2.0.0.0, Culture=neutral, PublicKeyToken=7b26dc2a43f6a0d4, processorArchitecture=MSIL">
       <HintPath>..\packages\WebActivatorEx.2.0\lib\net40\WebActivatorEx.dll</HintPath>
@@ -638,6 +658,7 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
+    <Folder Include="References\" />
     <Folder Include="Resources\" />
     <Folder Include="temp\" />
   </ItemGroup>
@@ -653,20 +674,6 @@
     <None Include="packages.config" />
     <Content Include="Scripts\jquery-3.3.1.slim.min.map" />
     <Content Include="Scripts\jquery-3.3.1.min.map" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\BusinessComponent\BusinessComponent.csproj">
-      <Project>{B29FC7E7-3E26-41D4-B1A6-5552F376D421}</Project>
-      <Name>BusinessComponent</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\DataAccessComponents\DataAccessComponents.csproj">
-      <Project>{3DE20BCC-AE3E-4CD9-9C42-153C655AD327}</Project>
-      <Name>DataAccessComponents</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Entities\Entities.csproj">
-      <Project>{F1B655B2-7FB3-47E7-BC0C-786BECCF684B}</Project>
-      <Name>Entities</Name>
-    </ProjectReference>
   </ItemGroup>
   <PropertyGroup>
     <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
